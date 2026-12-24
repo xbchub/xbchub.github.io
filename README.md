@@ -1,6 +1,6 @@
 # Bocheng Xu · Personal Homepage
 
-这是一个可直接部署到 GitHub Pages 的静态个人主页，默认中文，支持 English 切换。
+这是一个可直接部署到 GitHub Pages 的静态学术主页，默认英文，支持中文切换。
 
 ## 本地预览
 
@@ -14,7 +14,7 @@ python -m http.server 4173
 
 1. 在 GitHub 创建一个公开仓库，仓库名必须是 `<你的 GitHub 用户名>.github.io`。
 2. 将本目录中的 `index.html`、`styles.css`、`script.js` 和 `assets/` 推送到仓库根目录。
-3. 在仓库 `Settings → Pages` 中选择 `Deploy from a branch`、`main`、`/ (root)`。
+3. 在仓库 `Settings → Pages` 中选择 `Deploy from a branch`、`master`、`/ (root)`。
 4. 等待 GitHub Pages 部署完成，访问 `https://<你的 GitHub 用户名>.github.io/`。
 
 这个版本不依赖 Node、Ruby、Jekyll 或构建脚本，GitHub Pages 可以直接提供静态文件。
@@ -24,3 +24,4 @@ python -m http.server 4173
 - 确认北大邮箱是否继续作为公开联系方式。
 - 确认论文状态和荣誉更新后再同步主页。
 - 不要将双盲在投/修回论文、简历 PDF 或内部项目材料放入公开仓库。
+- 简历入口保留在页面中，PDF 文件待后续补充。
