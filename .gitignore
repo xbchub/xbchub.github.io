@@ -1,0 +1,6 @@
+.claude/
+docs/
+scripts/
+reference-sources/
+*.pptx
+*.pdf
