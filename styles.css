@@ -93,6 +93,8 @@ button { color: inherit; font: inherit; }
 .publication-row time small { display: inline-block; padding: 4px 7px; border-radius: 2px; background: var(--panel); color: #15527d; font: 600 11px/1.2 var(--sans); }
 .publication-row h3 { margin: 0; font: 500 19px/1.48 var(--serif); overflow-wrap: anywhere; }
 .publication-authors { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.publication-authors abbr { text-decoration: none; white-space: nowrap; }
+#publications sup { font-size: .75em; line-height: 0; }
 .publication-authors strong { color: var(--ink); font-weight: 800; }
 .publication-meta { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 0; color: var(--muted); font: 13px/1.5 var(--mono); }
 .publication-meta a { color: var(--accent-dark); font-weight: 600; }
@@ -107,6 +109,11 @@ button { color: inherit; font: inherit; }
 .contact-links a { padding-bottom: 10px; border-bottom: 1px solid var(--line); color: var(--accent-dark); font: 12px var(--mono); overflow-wrap: anywhere; }
 .contact-links a:hover { color: var(--ink); }
 .site-footer { width: min(var(--max), calc(100% - 56px)); min-height: 74px; margin: 0 auto; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; color: var(--muted); font: 11px var(--mono); }
+
+@media (max-width: 940px) {
+  .section-title-row { display: block; }
+  .section-title-row h2 { margin-bottom: 14px; }
+}
 
 @media (max-width: 850px) {
   .header-inner, .page-shell, .site-footer { width: min(100% - 40px, var(--max)); }
@@ -144,8 +151,7 @@ button { color: inherit; font: inherit; }
   .quick-facts { grid-template-columns: 1fr; }
   .quick-facts div, .quick-facts div + div { padding-left: 0; border-right: 0; }
   .quick-facts div + div { border-top: 1px solid var(--line); }
-  .section-title-row { display: block; margin-bottom: 26px; }
-  .section-title-row h2 { margin-bottom: 14px; }
+  .section-title-row { margin-bottom: 26px; }
   .research-row, .timeline-row { grid-template-columns: 1fr; gap: 10px; }
   .row-tags { grid-column: auto; }
   .timeline-row time { margin-bottom: 5px; }
