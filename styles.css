@@ -93,7 +93,7 @@ button { color: inherit; font: inherit; }
 .publication-row time small { display: inline-block; padding: 4px 7px; border-radius: 2px; background: var(--panel); color: #15527d; font: 600 11px/1.2 var(--sans); }
 .publication-row h3 { margin: 0; font: 500 19px/1.48 var(--serif); overflow-wrap: anywhere; }
 .publication-authors { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.publication-authors abbr { text-decoration: none; white-space: nowrap; }
+.publication-authors span, .publication-authors strong { white-space: nowrap; }
 #publications sup { font-size: .75em; line-height: 0; }
 .publication-authors strong { color: var(--ink); font-weight: 800; }
 .publication-meta { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 0; color: var(--muted); font: 13px/1.5 var(--mono); }
