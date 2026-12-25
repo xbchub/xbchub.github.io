@@ -1,5 +1,5 @@
-const maxDies = 6;
-const palette = ["#328eaa", "#63c6b4", "#ffda75", "#f38241", "#b62e24"];
+const maxDies = 8;
+const palette = ["#287eae", "#44bcb5", "#ffdb46", "#f37832", "#b4231d"];
 
 // Illustrative vertical thermal resistances: each interface carries the power dissipated below it.
 function thermalMap(cores, dies) {
@@ -8,9 +8,11 @@ function thermalMap(cores, dies) {
   for (let d = 1; d <= dies; d++) {
     flux.push(cores.map(([x,,z], i) => flux[d-1][i] + .06 + .11 * Math.exp(-((x + .54)**2 + (z - (d%3-1)*.65)**2))));
   }
+  // The illustrated path to ambient has seven times the resistance of a die interface.
+  const topToAmbient = 7;
   const heat = [];
   for (let d = dies; d >= 0; d--) {
-    heat[d] = flux[d].map((q,i) => (d === dies ? 0 : heat[d+1][i]) + q);
+    heat[d] = flux[d].map((q,i) => d === dies ? topToAmbient*q : heat[d+1][i]+q);
   }
   return heat;
 }
@@ -122,7 +124,7 @@ export function mount(host, lang, THREE) {
   let last = 0;
   let active = false;
   let drag;
-  let dies = 3, yaw = .52, elevation = .39, roll = 0;
+  let dies = maxDies, yaw = .52, elevation = .39, roll = 0;
   const axes = view.querySelector(".stack-axes");
   const slices = host.querySelector(".stack-slices");
   const buttons = host.querySelectorAll(".stack-layers button");
@@ -256,7 +258,7 @@ export function mount(host, lang, THREE) {
     host.querySelector(".stack-layers").setAttribute("aria-label", countLabel);
     host.querySelector(".stack-scale span").textContent = zh ? "相对温升 · 低" : "Relative rise · low";
     host.querySelector(".stack-scale span:last-child").textContent = zh ? "高" : "high";
-    host.querySelector(".stack-assumption").textContent = zh ? "热分布示意：热量从顶部散出。各层 DRAM 负载相近时，堆叠越高，底部逻辑层的热点越明显。" : "Thermal illustration: with cooling at the top and similar loads per DRAM die, a taller stack traps more heat near the logic die.";
+    host.querySelector(".stack-assumption").textContent = zh ? "热分布示意：各层 DRAM 负载相近，热量经顶部散出。堆叠越高，顶部要排出的热量越多，底部逻辑层的热点也越明显。" : "Thermal illustration: each DRAM die adds a similar load. In a taller stack, more heat flows through the top and the logic die runs hotter.";
     view.title = zh ? "拖动旋转，拖动坐标轴或按住 Shift 拖动可绕视线旋转。双击复位。" : "Drag to rotate. Drag the axes or Shift-drag to roll. Double-click to reset.";
     view.setAttribute("aria-label", zh ? "三维堆叠。方向键旋转，Shift 加左右键滚转，Home 复位。" : "3D stack. Arrow keys rotate, Shift plus left or right rolls, Home resets.");
     pins[1].textContent = zh ? "逻辑层" : "Logic";

@@ -12,19 +12,22 @@ for (const [bit, count] of counts.entries()) {
   partials.push(partials[bit].map((sum, j) => sum + count[j] * 2 ** bit));
 }
 const fullScale = 15 * inputs.length;
-const modes = ["digital", "current", "charge", "edram"];
+const modes = ["serial", "parallel", "current", "charge"];
+const media = ["SRAM", "eDRAM", "RRAM"];
 
 const copy = {
   en: {
-    circuit: "Circuit", mapping: "Input mapping", digital: "Digital SRAM", current: "SRAM · Current", charge: "SRAM · Charge", edram: "eDRAM",
-    serial: "Bit-serial", parallel: "Bit-parallel", cycle: "Cycle", single: "4 bits · 1 cycle", retention: "Charge decay", refresh: "Refresh",
-    operation: { serial: "AND → popcount → shift & add", parallel: "4-bit gating → adder tree", current: "Current sum on the bitline → ADC", charge: "Charge sharing → bitline voltage → ADC", edram: "Dynamic storage → sense → accumulate" },
+    compute: "Compute", storage: "Memory", current: "Current domain", charge: "Charge domain",
+    serial: "Digital bit-serial", parallel: "Digital bit-parallel", cycle: "Cycle", single: "4 bits · 1 cycle", retention: "Charge decay", refresh: "Refresh",
+    operation: { serial: "AND → popcount → shift & add", parallel: "4-bit gating → adder tree", current: "Bitline current sum → ADC", charge: "Charge sharing → bitline voltage → ADC" },
+    behavior: { SRAM: "Feedback holds each bit while powered.", eDRAM: "Leakage reduces the sensing margin until the row is refreshed.", RRAM: "A conductive filament encodes 1 (low resistance), a gap 0 (high resistance). Both persist without power." },
     input: "Input", count: "Popcount", sum: "Sum", output: "Output", accumulate: "Shift & add"
   },
   zh: {
-    circuit: "电路", mapping: "输入方式", digital: "数字 SRAM", current: "SRAM 电流域", charge: "SRAM 电荷域", edram: "eDRAM",
-    serial: "位串行", parallel: "位并行", cycle: "周期", single: "4 位 · 1 个周期", retention: "电荷衰减", refresh: "刷新",
-    operation: { serial: "按位与 → 计数 → 移位累加", parallel: "四位并行门控 → 加法树归约", current: "位线电流累加 → ADC", charge: "电荷共享 → 位线电压 → ADC", edram: "动态存储 → 感测 → 累加" },
+    compute: "计算方式", storage: "存储介质", current: "电流域", charge: "电荷域",
+    serial: "数字位串行", parallel: "数字位并行", cycle: "周期", single: "4 位 · 1 个周期", retention: "电荷衰减", refresh: "刷新",
+    operation: { serial: "按位与 → 计数 → 移位累加", parallel: "四位并行门控 → 加法树归约", current: "位线电流累加 → ADC", charge: "电荷共享 → 位线电压 → ADC" },
+    behavior: { SRAM: "供电期间，反馈电路保持各单元的存储状态。", eDRAM: "单元漏电使读出裕量逐渐减小，逐行刷新后恢复。", RRAM: "导电细丝连通时为低阻（1），断开时为高阻（0）。两种阻态都能断电保持。" },
     input: "输入", count: "列计数", sum: "列求和", output: "输出", accumulate: "移位累加"
   }
 };
@@ -41,7 +44,7 @@ const text = (x, y, label, color = gray, size = 15, cls = "") =>
 const pulse = (d, color, w = 3) =>
   `<path d="${d}" class="cim-pulse" stroke="${color}" stroke-width="${w}" fill="none"/>`;
 
-function diagram(width, height, mode, cycle, labels) {
+function diagram(width, height, mode, medium, cycle, labels) {
   const compact = width < 620;
   const left = Math.min(192, Math.max(74, width * .19));
   const right = width - 3;
@@ -52,7 +55,7 @@ function diagram(width, height, mode, cycle, labels) {
   const col = j => left + (j + .5) * pitch;
   const b = bits.length - 1 - cycle;
   const serial = mode === "serial", parallel = mode === "parallel";
-  const digital = serial || parallel, analog = mode === "current" || mode === "charge";
+  const digital = serial || parallel;
   const size = Math.min(32, step * .55, pitch * .33);
   const font = compact ? 13 : 16;
   const inputX = left * (compact ? .47 : .56);
@@ -87,12 +90,24 @@ function diagram(width, height, mode, cycle, labels) {
       const line = (d, thickness = 1.6) => path(d, product ? "#dfa27d" : wire, thickness) + (product ? pulse(d, orange, thickness + .8) : "");
       sum += product;
       const cellH = Math.min(step * .51, 29);
-      if (mode === "edram") {
+      const bitSize = Math.max(compact ? 12 : 14, Math.min(18, size * .8));
+      if (medium === "eDRAM") {
         drawing += `<g class="cim-cell" data-row="${i}" data-col="${j}">`;
-        drawing += box(w,y,size,cellH,"#e3ebed", "#9fb5ba") + box(w,y,size,cellH,weight ? teal : "#fff");
+        drawing += box(w,y,size,cellH,"#f4f8fa", "#afc2c7") + box(w,y,size,cellH,weight ? "#006e71" : "#435f89");
+        drawing += text(w, y, weight, "#fff", bitSize);
         drawing += `</g>`;
-      } else drawing += box(w, y, size, cellH, weight ? teal : "#fff", weight ? teal : "#c7d5da");
-      drawing += text(w, y, weight, weight ? "#fff" : gray, Math.max(compact ? 12 : 14, Math.min(18, size * .8)), mode === "edram" ? "cim-bit" : "");
+      } else if (medium === "RRAM") {
+        const a = w - size*.25, h = cellH*.34, gap = weight ? 0 : h*.32;
+        drawing += `<g class="cim-rram">`;
+        drawing += box(w,y,size,cellH,weight ? "#e6f5f1" : "#fff",weight ? teal : "#a4b2bc");
+        drawing += path(`M${a} ${y-h}V${y-gap}M${a} ${y+gap}V${y+h}`, weight ? teal : gray, 2.6);
+        drawing += path(`M${a-3} ${y-h}h6M${a-3} ${y+h}h6`, orange, 1.8);
+        drawing += text(w+size*.16,y,weight,weight ? teal : gray,bitSize);
+        drawing += `</g>`;
+      } else {
+        drawing += box(w, y, size, cellH, weight ? teal : "#fff", weight ? teal : "#c7d5da");
+        drawing += text(w, y, weight, weight ? "#fff" : gray, bitSize);
+      }
       const start = w + size / 2;
       const tap = y - step * .385;
       const drive = (serial ? planes[b][i] : x) ? blue : wire;
@@ -134,15 +149,11 @@ function diagram(width, height, mode, cycle, labels) {
         drawing += `<rect class="cim-level" style="--start:${product / 15};--end:${total / fullScale}" x="${-meter/2}" y="${-h}" width="${meter}" height="${h}" fill="${blue}"/></g>`;
       } else {
         drawing += path(`M${start} ${y}H${gate - r}`, weight ? teal : wire);
-        if (mode === "current") {
-          drawing += node(gate, y, signal, r + 1.6) + node(gate, y, "#fff", r);
-          drawing += path(`M${gate - .64*r} ${y}h${1.28*r}m${-.48*r} ${-.45*r}l${.48*r} ${.45*r}l${-.48*r} ${.45*r}`, signal, 1.6);
-        } else {
-          drawing += path(`M${gate - r} ${y-r}l${2*r} ${r}l${-2*r} ${r}Z`, weight ? teal : wire, 1.5, "#fff");
-        }
+        drawing += node(gate, y, signal, r + 1.6) + node(gate, y, "#fff", r);
+        drawing += path(`M${gate - .64*r} ${y}h${1.28*r}m${-.48*r} ${-.45*r}l${.48*r} ${.45*r}l${-.48*r} ${.45*r}`, signal, 1.6);
         drawing += line(`M${gate + r} ${y}H${rail}`, 1.5 + product / 12);
         const leg = `M${rail} ${y}V${i === inputs.length - 1 ? busY : row(i+1)}`;
-        const thickness = mode === "current" ? 1.5 + sum * .14 : 2;
+        const thickness = 1.5 + sum * .14;
         drawing += path(leg, sum ? "#e7a77f" : wire, thickness) + node(rail, y, signal, 2.7);
         if (sum) drawing += pulse(leg, orange, thickness + .7);
       }
@@ -159,7 +170,7 @@ function diagram(width, height, mode, cycle, labels) {
     const n = serial ? planes[b][i] : x;
     if (serial) drawing += text(inputX - (compact ? 25 : 42), y, x, gray, font);
     const digits = parallel ? planes.map(p => p[i]) : [n];
-    const digitWidth = parallel ? (compact ? 13 : 21) : (compact ? 27 : 37);
+    const digitWidth = parallel ? (compact ? 10 : 21) : (compact ? 27 : 37);
     drawing += `<g class="cim-input">`;
     digits.forEach((value, k) => {
       const dx = inputX + (k - (digits.length - 1) / 2) * digitWidth;
@@ -177,7 +188,7 @@ function diagram(width, height, mode, cycle, labels) {
     drawing += text(x, 15, `C${j}`, teal, font, "cim-col");
     const d = `M${x} ${bottom - 5}V${height - 34}`;
     drawing += path(d, "#a2bcbc", 1.8) + pulse(d, teal);
-    if (analog) {
+    if (!digital) {
       const a = Math.min(44, pitch * .395);
       drawing += path(`M${x-a} ${y-12}h${a*2}v15l${-.4*a} 9h${-1.2*a}l${-.4*a} -9Z`, blue, 1.3, "#f2f7ff");
       drawing += text(x, y - 1, "ADC", blue, font, "cim-adc");
@@ -199,31 +210,34 @@ export function mount(host, lang) {
   root.className = "cim-component is-paused";
   root.innerHTML = `
     <div class="cim-controls">
-      <div class="cim-mode-list" role="group">${modes.map(mode => `<button type="button" data-cim-mode="${mode}"></button>`).join("")}</div>
-      <div class="cim-bit-list" role="group">${["serial", "parallel"].map(bit => `<button type="button" data-cim-bit="${bit}"></button>`).join("")}</div>
-      <span class="cim-status" data-cim-status></span>
+      <div class="cim-mode-list" role="group" aria-labelledby="cim-compute">
+        <div><strong id="cim-compute"></strong><span class="cim-status"></span></div>
+        ${modes.map(mode => `<button type="button" data-cim-mode="${mode}"></button>`).join("")}
+      </div>
+      <div class="cim-medium-list" role="group" aria-labelledby="cim-storage">
+        <div><strong id="cim-storage"></strong><span class="cim-refresh"></span></div>
+        ${media.map(name => `<button type="button" data-cim-medium="${name}">${name}</button>`).join("")}
+        <span class="cim-behavior" data-cim-behavior></span>
+      </div>
     </div>
     <svg class="cim-svg" role="img"></svg>
-    <div class="cim-foot" data-cim-caption></div>`;
+    <div class="cim-foot"><span data-cim-caption></span></div>`;
   host.append(root);
   const svg = root.querySelector("svg");
   const status = root.querySelector(".cim-status");
-  const bitList = root.querySelector(".cim-bit-list");
+  const refresh = root.querySelector(".cim-refresh");
   const buttons = root.querySelectorAll("button");
-  let mode = "digital", bitMode = "serial";
+  let mode = "serial", medium = "SRAM";
   let active = false, frame = 0, elapsed = 0, last = 0, cycle = 0;
-  const operation = () => mode === "digital" ? bitMode : mode;
-  let storage, lastRefresh;
+  let storage = [], lastRefresh = 0;
 
   function draw() {
     const width = svg.clientWidth, height = svg.clientHeight;
     if (!width || !height) return;
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    svg.innerHTML = diagram(width, height, operation(), cycle, copy[lang]);
-    if (mode === "edram") {
-      storage = [...svg.querySelectorAll(".cim-cell")];
-      refreshCells();
-    }
+    svg.innerHTML = diagram(width, height, mode, medium, cycle, copy[lang]);
+    storage = svg.querySelectorAll(".cim-cell");
+    if (medium === "eDRAM") refreshCells();
   }
 
   function refreshCells() {
@@ -236,53 +250,51 @@ export function mount(host, lang) {
       const i = +cell.dataset.row, j = +cell.dataset.col;
       const age = (phase - i + inputs.length) % inputs.length;
       const loss = age < restore ? 1 - age / restore : (age - restore) / (inputs.length - restore);
-      const leakage = .43 + .09 * ((i + 3*j) % 4);
-      cell.lastChild.style.opacity = (1 - loss * leakage).toFixed(3);
+      const leakage = .85 + .045 * ((i + 3*j) % 4);
+      const margin = 1 - Math.pow(loss, .8) * leakage;
+      cell.children[1].style.opacity = margin.toFixed(3);
+      cell.classList.toggle("is-faint", margin < .6);
       cell.classList.toggle("is-refreshing", age < restore);
     }
     const next = phase - row < restore ? `${t.refresh} R${row}` : t.retention;
-    if (status.textContent !== next) status.textContent = next;
+    if (refresh.textContent !== next) refresh.textContent = next;
+    root.querySelector("[data-cim-behavior]").textContent = t.behavior.eDRAM;
   }
 
   function updateStatus() {
     const t = copy[lang];
-    if (mode === "digital") {
-      status.textContent = bitMode === "serial" ? `${t.cycle} ${cycle + 1}/${bits.length} · b${cycle}` : t.single;
-    } else {
-      status.textContent = mode === "current" ? "I = Σ Iᵢ" : "V = Σ Qᵢ / Σ Cᵢ";
-    }
+    status.textContent = { serial: `${t.cycle} ${cycle + 1}/${bits.length} · b${cycle}`, parallel: t.single,
+      current: "I = Σ Iᵢ", charge: "V = Σ Qᵢ / Σ Cᵢ" }[mode];
   }
 
   function render() {
     const t = copy[lang];
     root.dataset.mode = mode;
-    root.dataset.bitMode = bitMode;
-    root.querySelector(".cim-mode-list").setAttribute("aria-label", t.circuit);
-    bitList.setAttribute("aria-label", t.mapping);
-    bitList.hidden = mode !== "digital";
+    root.querySelector("#cim-compute").textContent = t.compute;
+    root.querySelector("#cim-storage").textContent = t.storage;
+    refresh.hidden = medium !== "eDRAM";
     for (const button of buttons) {
-      const { cimMode, cimBit } = button.dataset;
-      button.textContent = t[cimMode || cimBit];
-      button.setAttribute("aria-pressed", String(cimMode === mode || cimBit === bitMode));
+      const { cimMode, cimMedium } = button.dataset;
+      if (cimMode) button.textContent = t[cimMode];
+      button.setAttribute("aria-pressed", String(cimMode === mode || cimMedium === medium));
     }
-    root.querySelector("[data-cim-caption]").textContent = t.operation[operation()];
-    svg.setAttribute("aria-label", `${t[mode]}: ${t.operation[operation()]}`);
-    if (mode !== "edram") updateStatus();
+    root.querySelector("[data-cim-caption]").textContent = t.operation[mode];
+    root.querySelector("[data-cim-behavior]").textContent = t.behavior[medium];
+    svg.setAttribute("aria-label", `${t[mode]}: ${t.operation[mode]}. ${medium}: ${t.behavior[medium]}`);
+    updateStatus();
     draw();
   }
 
   function tick(now) {
     if (last) elapsed += now - last;
     last = now;
-    if (mode === "edram") {
-      if (elapsed - lastRefresh >= 32) refreshCells();
-    } else {
-      const next = Math.floor(elapsed / 1100) % bits.length;
-      if (next !== cycle) {
-        cycle = next;
-        updateStatus();
-        draw();
-      }
+    const next = Math.floor(elapsed / 1100) % bits.length;
+    if (mode === "serial" && next !== cycle) {
+      cycle = next;
+      updateStatus();
+      draw();
+    } else if (medium === "eDRAM" && elapsed - lastRefresh >= 32) {
+      refreshCells();
     }
     frame = requestAnimationFrame(tick);
   }
@@ -292,15 +304,16 @@ export function mount(host, lang) {
     root.classList.toggle("is-paused", !on);
     cancelAnimationFrame(frame);
     last = 0;
-    if (on && (operation() === "serial" || mode === "edram")) frame = requestAnimationFrame(tick);
+    if (on && (mode === "serial" || medium === "eDRAM")) frame = requestAnimationFrame(tick);
   }
 
   root.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button || button.getAttribute("aria-pressed") === "true") return;
-    mode = button.dataset.cimMode || mode;
-    bitMode = button.dataset.cimBit || bitMode;
-    cycle = elapsed = 0;
+    if (button.dataset.cimMode) {
+      mode = button.dataset.cimMode;
+      cycle = elapsed = 0;
+    } else medium = button.dataset.cimMedium;
     render();
     setActive(active);
   });

@@ -1,4 +1,4 @@
-const count = 64;
+const count = 128;
 const temperatures = [1, 2, 3, 5, 8, 13];
 const colors = ["#3265ad", "#087e82", "#6a90c4", "#47a69c", "#c05828", "#9d463a"];
 const stepMs = 140;
@@ -35,10 +35,10 @@ function makeGraph(name) {
   const random = randomSource(0x42a5bc);
   const edges = [];
   const points = Array.from({ length: count }, (_, i) => {
-    if (name === "lattice") return [i % 4 - 1.5, 1.5 - Math.floor(i / 4) % 4, Math.floor(i / 16) - 1.5];
+    if (name === "lattice") return [i % 4 - 1.5, 1.5 - Math.floor(i / 4) % 4, Math.floor(i / 16) - 3.5];
     if (name === "bipartite") {
-      const angle = Math.PI * (i % 32) / 16;
-      return [i < 32 ? -1 : 1, Math.cos(angle), Math.sin(angle)];
+      const index = i % 64;
+      return [i < 64 ? -1 : 1, index % 8 / 3.5 - 1, 1 - Math.floor(index / 8) / 3.5];
     }
     const y = 1 - (2 * i + 1) / count;
     const r = Math.sqrt(1 - y * y);
@@ -48,8 +48,14 @@ function makeGraph(name) {
   for (let a = 0; a < count; a++) {
     for (let b = a + 1; b < count; b++) {
       if (name === "lattice" && points[a].reduce((d, x, i) => d + Math.abs(x - points[b][i]), 0) !== 1) continue;
-      if (name === "bipartite" && (a >= 32 || b < 32 || ![0, 1, 4, 7, 10].includes((b - a) % 32))) continue;
-      if (name === "dense" && random() > 0.22) continue;
+      if (name === "bipartite") {
+        if (a >= 64 || b < 64) continue;
+        const right = b - 64;
+        const row = Math.floor(a / 8), column = a % 8;
+        const rightRow = Math.floor(right / 8), rightColumn = right % 8;
+        if (rightRow < row || rightRow > row + 1 || rightColumn < column || rightColumn > column + 1) continue;
+      }
+      if (name === "dense" && random() > 0.12) continue;
       const weight = (random() < 0.5 ? -1 : 1) * (1 + Math.floor(random() * 3));
       edges.push([a, b, weight]);
     }
@@ -190,7 +196,7 @@ function view(canvas, THREE) {
       const { x, y, z, changed } = projected[index];
       const up = best.spins[index] > 0;
       const flash = Math.max(0, 1 - (time - (changed ?? -500)) / 460);
-      const radius = Math.max(3.8, unit * 0.017) * (1 + z * 0.2 + 0.16 * flash);
+      const radius = Math.max(3.8, unit * 0.012) * (1 + z * 0.2 + 0.16 * flash);
       const ink = up ? "#087e82" : "#c05828";
       if (flash) {
         ctx.beginPath();
@@ -253,20 +259,21 @@ function drawExchanges(svg, { replicas, orders }) {
   const w = svg.clientWidth, h = svg.clientHeight;
   if (!w || !h) return;
   const row = h / temperatures.length;
-  const left = 46, end = w - (w < 340 ? 86 : 158);
+  const barSpan = w < 340 ? 0 : Math.min(count * 1.25, w / 4);
+  const left = 46, end = w - 86 - barSpan;
   const y = slot => (slot + 0.5) * row;
   const recent = orders.slice(-12);
   const x = i => left + i * (end - left) / Math.max(1, recent.length - 1);
   let body = "";
   for (const [slot, replica] of replicas.entries()) {
     const cy = y(slot);
-    const tx = w < 340 ? 0 : end + 38;
     body += `<text x="0" y="${cy}">T ${temperatures[slot]}</text>
       <line x1="${left}" x2="${end}" y1="${cy}" y2="${cy}"/>
       <text x="${w - 1}" y="${cy}" text-anchor="end">${replica.energy}</text>`;
-    if (tx) {
-      const bars = replica.spins.map((spin, i) => `M${tx + i * 1.25} ${cy}v${spin * -7}`).join("");
-      body += `<path d="${bars}" stroke="${colors[replica.id]}" stroke-width="1.2"/>`;
+    if (barSpan) {
+      const pitch = barSpan / count;
+      const bars = replica.spins.map((spin, i) => `M${end + 38 + i * pitch} ${cy}v${spin * -7}`).join("");
+      body += `<path d="${bars}" stroke="${colors[replica.id]}" stroke-width="${pitch * .88}"/>`;
     }
   }
   for (const [id, color] of colors.entries()) {

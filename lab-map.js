@@ -1,13 +1,13 @@
 const layers = {
   en: [
-    ["Model & workload", "Qwen2.5-7B · 28 decoder blocks", "What changes after the first token?",
-      "Prefill runs attention and the FFN across many prompt tokens. Decode adds one token per sequence per step, reading a growing KV cache. GQA shares four KV heads across 28 query heads.",
-      "A longer prompt raises the time to first token. During generation, the delay between tokens matters too.",
-      "Size the matrix engines for prefill, then check whether the memory system can feed weights and cached KV during decode."],
+    ["Model & workload", "LLM inference · Prefill and decode", "What changes after the first token?",
+      "Prefill processes the prompt in parallel. During decode, each sequence advances one token at a time. Attention reads the growing KV cache, while the feed-forward network (FFN) transforms each token independently.",
+      "As concurrency rises, compare time to first token (TTFT), inter-token latency (ITL) and total tokens per second (TPS).",
+      "Longer contexts increase attention’s KV traffic. FFN cost depends on matrix size and how many tokens reuse each weight."],
     ["Chip architecture", "Compute and integration", "Where should the weights live?",
-      "A GPU or NPU can share memory with a custom accelerator. A near-memory ASIC shortens the link to the weights; CIM performs part of the multiply inside the array. Chiplet placement is a separate choice.",
-      "A large prefill batch reuses weights across tokens. A single decode stream offers less reuse and puts more pressure on bandwidth.",
-      "Map tiles to nearby memory first. If a reduction crosses dies, check its traffic against the die-to-die link budget."],
+      "A GPU or NPU can share memory with a custom ASIC. Near-memory computing (NMC) shortens the path to the weights. Compute-in-memory (CIM) moves part of the multiply into the array. Chiplets can sit side by side or stack vertically.",
+      "Batching decode requests lets users share weight reads, but each sequence needs its own KV cache.",
+      "Keep weights local. Can the links move activations and partial sums across dies before the next tile starts?"],
     ["Dataflow", "Heterogeneous SoC · NoC", "Which tiles can stay on chip?",
       "Fuse a matrix multiply with its activation so the intermediate tile stays in local SRAM. While the NPU computes one tile, the DMA fetches the next. A shared NoC link can delay both transfers.",
       "Compare the time saved on writeback with the cost of reconfiguring a compute block or rerouting a tile.",
@@ -22,14 +22,14 @@ const layers = {
       "Sweep voltage and clock rate on the chip. Feed the measured limits back into throughput and energy estimates for the workload."]
   ],
   zh: [
-    ["模型与工作负载", "Qwen2.5-7B · 28 层解码器", "首个 token 生成前后，瓶颈有何变化？",
-      "Prefill 并行处理提示词，多个 token 一起做注意力和前馈网络（FFN）计算。Decode 每步为每条序列生成一个 token，并读取不断增长的 KV 缓存。GQA 让 28 个查询头共享 4 个 KV 头。",
-      "提示词越长，首个 token 的等待时间通常越长。开始生成后，还要看相邻 token 的输出间隔。",
-      "按 Prefill 的矩阵规模配置算力，再看 Decode 时存储系统能否及时送达权重和缓存的 KV。"],
+    ["模型与工作负载", "大模型推理 · Prefill 与 Decode", "首个 token 生成前后，瓶颈有何变化？",
+      "Prefill 并行处理输入序列。进入 Decode 后，每条序列每步生成一个 token。Attention 读取不断增长的 KV 缓存，前馈网络（FFN）则对每个 token 独立做变换。",
+      "在不同并发用户数下，比较首个 token 的等待时间（TTFT）、相邻 token 的输出间隔（ITL）和系统每秒输出的 token 数（TPS）。",
+      "上下文越长，Attention 读取的 KV 越多。FFN 的计算量取决于矩阵规模，多个 token 复用权重可以摊薄访存开销。"],
     ["芯片架构", "计算组织与封装互连", "权重放在哪里，离计算单元有多远？",
-      "GPU 或 NPU 可以和专用加速器共享存储。近存 ASIC 缩短权重传输路径，存内计算则把部分乘加移入阵列。采用 Chiplet 时，还要决定裸片如何排布和互连。",
-      "Prefill 时，多个 token 可以复用同一组权重。单路 Decode 的复用机会更少，对存储带宽更敏感。",
-      "优先让计算分块就近取数。若部分和要跨裸片归约，就要核对互连带宽能否承受这部分流量。"],
+      "GPU 或 NPU 可以和专用 ASIC 共享存储。近存计算（NMC）缩短权重传输路径，存内计算（CIM）把部分乘加移入阵列。采用 Chiplet 时，还要决定裸片是并排放置还是垂直堆叠。",
+      "Prefill 时，多个 token 可以复用同一组权重。合批处理多路 Decode 也能提高复用率，但每个用户都要占用一份 KV 缓存。",
+      "让计算分块就近读取权重，再看跨裸片传输的激活值和部分和，能否在下一块计算开始前送达。"],
     ["数据流", "异构 SoC · 片上网络 NoC", "哪些中间结果可以留在片上？",
       "把矩阵乘法和激活层融合，中间结果就能留在本地 SRAM。NPU 计算当前分块时，DMA 可以预取下一块。若两次传输争用同一条 NoC 链路，预取就可能来不及。",
       "融合省下的写回时间，能否抵消模块重构和跨核搬运的开销？这决定了哪些算子适合放在一起。",
@@ -63,14 +63,13 @@ function diagram(index, lang) {
     text(x+w/2,y+20,title,15,"middle",color);
   }
   if (index === 0) {
-    box(8,10,60,"Norm"); box(90,10,80,"GQA",blue,.2);
-    box(194,10,62,"Norm",teal,.6); box(278,10,64,"FFN",rust,.8);
-    wire("M68 25H90M170 25H194M256 25H278M342 25H366",teal,.1);
-    text(394,30,"×28",17);
-    wire("M15 40V53H181V25M201 40V53H355V25",rust,.3);
-    wire("M130 40V70H171",blue,.4);
+    box(10,10,64,"Norm"); box(100,10,108,"Attention",blue,.2);
+    box(238,10,64,"Norm",teal,.6); box(328,10,64,"FFN",rust,.8);
+    wire("M74 25H100M208 25H238M302 25H328M392 25H417",teal,.1);
+    wire("M16 40V53H223V25M244 40V53H405V25",rust,.3);
+    wire("M154 40V70H171",blue,.4);
     text(220,75,"KV cache",15,"middle",blue);
-    const prefix = zh ? "预填充" : "Prefill", step = zh ? "逐词解码" : "Decode";
+    const prefix = zh ? "预填充" : "Prefill", step = zh ? "解码" : "Decode";
     text(9,108,prefix,16,"start",teal); text(9,148,step,16,"start",rust);
     for (let i=0;i<10;i++) {
       rect(100+25*i,90,20,22,"#4aa99e",.1*i);
@@ -79,7 +78,7 @@ function diagram(index, lang) {
     wire("M269 70H356V141H377",blue,1.2);
     rect(377,130,37,22,"#f2ab74",1.55); text(395,147,"+1",16);
   } else if (index === 1) {
-    ["GPU","NPU","ASIC",zh ? "近存" : "NMC","CIM"].forEach((v,i) => {
+    ["GPU","NPU","ASIC","NMC","CIM"].forEach((v,i) => {
       const x = 7+i*84;
       box(x,8,74,v,i<3 ? blue : teal,i*.13);
       wire(`M${x+37} 38V52`,teal,i*.1);
@@ -168,7 +167,7 @@ export function mount(host, lang) {
     });
     const [, tag, title, body, up, down] = layers[lang][selected];
     const zh = lang === "zh";
-    const upLabel = zh ? ["向上 · 推理体验","向上 · 模型与负载","向上 · 芯片架构","向上 · 数据流","向上 · 电路"][selected] : ["↑ USER LATENCY","↑ WORKLOAD","↑ ARCHITECTURE","↑ DATAFLOW","↑ CIRCUITS"][selected];
+    const upLabel = zh ? ["向上 · 推理体验","向上 · 模型与负载","向上 · 芯片架构","向上 · 数据流","向上 · 电路"][selected] : ["↑ SERVING METRICS","↑ WORKLOAD","↑ ARCHITECTURE","↑ DATAFLOW","↑ CIRCUITS"][selected];
     const downLabel = zh ? ["向下 · 芯片架构","向下 · 数据流","向下 · 电路","向下 · 版图实现","向下 · 芯片测试"][selected] : ["↓ ARCHITECTURE","↓ DATAFLOW","↓ CIRCUITS","↓ LAYOUT","↓ SILICON TEST"][selected];
     detail.innerHTML = `<p class="map-kicker">0${selected + 1} / ${tag}</p><h4>${title}</h4><div class="map-figure">${diagram(selected, lang)}</div><p class="map-summary">${body}</p><div class="map-tradeoffs"><p><span>${upLabel}</span>${up}</p><p><span>${downLabel}</span>${down}</p></div>`;
   }

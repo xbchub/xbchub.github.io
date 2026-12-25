@@ -5,14 +5,11 @@
   height: max(437px, var(--scene-h));
   --cim-color: var(--blue);
 }
-.cim-component[data-mode="edram"] { --cim-color: var(--warm); }
-.cim-component[data-mode="current"] { --cim-color: var(--teal); }
-.cim-controls, .cim-mode-list, .cim-bit-list, .cim-status { display: flex; align-items: center; }
-.cim-controls { flex-wrap: wrap; column-gap: 16px; row-gap: 6px; padding-bottom: 7px; border-bottom: 1px solid var(--line); }
-@media (min-width: 851px) {
-  .cim-bit-list { margin-left: auto; padding-left: clamp(18px, 3vw, 46px); border-left: 1px solid #b3c1c3; }
-  .cim-bit-list:not([hidden]) + .cim-status { margin-left: 0; min-width: 151px; justify-content: end; }
-}
+.cim-controls { display: flex; justify-content: space-between; gap: 10px 22px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.cim-mode-list, .cim-medium-list { display: grid; grid-template-columns: repeat(4, auto); row-gap: 5px; }
+.cim-medium-list { --cim-color: var(--teal); grid-template-columns: repeat(3, 1fr); min-width: 238px; }
+.cim-controls [role="group"] > div { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; font-size: 15px; line-height: 1.4; }
+.cim-behavior { grid-column: 1 / -1; padding-top: 3px; color: #495554; font-size: 13px; line-height: 1.35; }
 .cim-component button {
   background: white;
   color: #465051;
@@ -32,8 +29,8 @@
   background: color-mix(in srgb, var(--cim-color) 9%, white);
   color: var(--ink);
 }
-.cim-status { margin-left: auto; color: var(--cim-color); font: 15px/1.4 var(--mono); }
-.cim-status::before { content: ""; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: currentColor; }
+.cim-status, .cim-refresh { color: var(--cim-color); font: 14px/1.4 var(--mono); }
+.cim-refresh { color: var(--warm); }
 .cim-svg { display: block; width: 100%; height: 100%; min-height: 0; min-width: 0; }
 .cim-svg text { font-family: var(--mono); dominant-baseline: central; text-anchor: middle; }
 .cim-svg .cim-label { font-family: var(--sans); font-weight: 600; }
@@ -42,34 +39,28 @@
 .cim-switch { transform-origin: 0 0; animation: cim-close-switch 3.2s ease-in-out infinite; }
 .cim-level { transform-box: fill-box; transform-origin: center bottom; animation: cim-share-level 3.2s ease-in-out infinite; }
 .cim-cell.is-refreshing rect:first-child { stroke: var(--warm); stroke-width: 3; }
-.cim-bit[fill="#fff"] { paint-order: stroke; stroke: #146064; stroke-width: 1.4px; }
+.cim-cell.is-faint text { fill: #13282f; }
 .cim-foot { padding-top: 6px; border-top: 1px solid var(--line); color: #495554; font-size: 15px; line-height: 1.4; }
+.cim-foot [data-cim-caption] { color: var(--blue); font-weight: 600; }
 .cim-component.is-paused .cim-svg * { animation-play-state: paused; }
 @keyframes cim-signal { to { stroke-dashoffset: -112; } }
 @keyframes cim-close-switch { 0%, 23%, 92%, 100% { transform: rotate(-27deg); } 33%, 83% { transform: rotate(0); } }
 @keyframes cim-share-level { 0%, 33%, 100% { transform: scaleY(var(--start)); } 55%, 90% { transform: scaleY(var(--end)); } }
 @media (max-width: 980px) {
-  .cim-controls { column-gap: 10px; }
   .cim-component button { padding-inline: 7px; font-size: 14px; }
-  .cim-status { font-size: 14px; }
+  .cim-medium-list { min-width: 210px; }
+  .cim-foot { font-size: 14px; }
+  .cim-behavior { font-size: 12px; }
 }
 @media (max-width: 850px) {
   .cim-component { height: auto; grid-template-rows: auto clamp(386px, 49svh, 490px) auto; }
-  .cim-controls { column-gap: 12px; }
-  .cim-mode-list { width: 100%; }
-  .cim-mode-list button { flex: 1; }
-  .cim-status { min-height: 34px; }
-  .cim-foot { font-size: 14px; }
+}
+@media (max-width: 798px) {
+  .cim-controls { flex-direction: column; }
 }
 @media (max-width: 560px) {
-  .cim-mode-list { display: grid; grid-template-columns: 1fr 1fr; }
-  .cim-mode-list button:nth-child(n+3) { margin-top: -1px; }
-  .cim-mode-list button:nth-child(3) { margin-left: 0; }
-  .cim-bit-list button, .cim-status { font-size: 13px; }
-}
-@media (max-width: 370px) {
-  .cim-controls { column-gap: 5px; }
-  .cim-bit-list button { padding-inline: 4px; }
-  .cim-status { font-size: 12px; }
-  .cim-status::before { display: none; }
+  .cim-mode-list { grid-template-columns: 1fr 1fr; row-gap: 0; }
+  .cim-mode-list > div { margin-bottom: 5px; }
+  .cim-mode-list button:nth-of-type(n+3) { margin-top: -1px; }
+  .cim-mode-list button:nth-of-type(3) { margin-left: 0; }
 }
