@@ -24,6 +24,7 @@
 .design-scene .design-orange { color: var(--design-orange); }
 .design-scene .design-blue { color: var(--design-blue); }
 .design-sheet .design-label { fill: currentColor; font-size: 17px; }
+.design-scene .design-sheet:not(.design-papers .design-sheet) .design-label { font-size: 15px; }
 .design-scene[data-mode="mobile"] .design-sheet .design-label { font-size: 14px; }
 .design-sheet .design-scan { stroke: currentColor; stroke-width: 3; opacity: 0; }
 

@@ -1,148 +1,180 @@
 const layers = {
   en: [
-    ["Model", "Workload mapping", "From a tensor to a schedule", "Tiling determines how much of a layer fits on chip. A smaller tile saves local storage but may require more reads of the same weights.", "Tensor", "Tiles", "Schedule"],
-    ["Dataflow", "Reuse & movement", "One fetch, several consumers", "Broadcasting an input tile lets several processing elements reuse it. Keeping partial sums local avoids extra trips to memory.", "Buffer", "Array", "Partial sums"],
-    ["Architecture", "Memory hierarchy", "Place weights above the compute", "Mapping each weight tile to the banks above its core keeps traffic local. Uneven partitions can leave some channels idle while another core waits.", "DRAM", "Channels", "Logic"],
-    ["CIM circuits", "Mixed-signal design", "Where does the sum form?", "SRAM and eDRAM store bits differently. In a current-mode array, selected cells contribute to a shared bitline before conversion. The read margin limits how many rows can contribute at once.", "Rows", "Bitlines", "ADC"],
-    ["Digital & analog design", "Implementation", "Two routes to a physical design", "Standard cells are placed and routed under timing constraints. Analog layout also depends on device matching and symmetry. Extracted parasitics feed back into both checks.", "RTL", "Devices", "Layout"],
-    ["Tape-out & silicon validation", "Test & analysis", "Where does silicon still work?", "A voltage and frequency sweep separates passing points from failures. Comparing that boundary with timing predictions helps identify which operating corner to investigate next.", "Die", "Test", "V–f sweep"]
+    ["Model & workload", "Qwen2.5-7B · 28 decoder blocks", "What changes after the first token?",
+      "Prefill runs attention and the FFN across many prompt tokens. Decode adds one token per sequence per step, reading a growing KV cache. GQA shares four KV heads across 28 query heads.",
+      "A longer prompt raises the time to first token. During generation, the delay between tokens matters too.",
+      "Size the matrix engines for prefill, then check whether the memory system can feed weights and cached KV during decode."],
+    ["Chip architecture", "Compute and integration", "Where should the weights live?",
+      "A GPU or NPU can share memory with a custom accelerator. A near-memory ASIC shortens the link to the weights; CIM performs part of the multiply inside the array. Chiplet placement is a separate choice.",
+      "A large prefill batch reuses weights across tokens. A single decode stream offers less reuse and puts more pressure on bandwidth.",
+      "Map tiles to nearby memory first. If a reduction crosses dies, check its traffic against the die-to-die link budget."],
+    ["Dataflow", "Heterogeneous SoC · NoC", "Which tiles can stay on chip?",
+      "Fuse a matrix multiply with its activation so the intermediate tile stays in local SRAM. While the NPU computes one tile, the DMA fetches the next. A shared NoC link can delay both transfers.",
+      "Compare the time saved on writeback with the cost of reconfiguring a compute block or rerouting a tile.",
+      "Check that each input arrives after its weights are loaded. A late tile leaves an array idle, even with enough peak bandwidth."],
+    ["Mixed-signal CIM circuits", "Matrix multiplication · SRAM / eDRAM", "How much work fits in one array?",
+      "A larger array can sum more products at once, but small matrices may leave rows idle. SRAM holds weights while powered; eDRAM needs refresh slots. Both affect the usable compute schedule.",
+      "When are weights ready, and how often can they be reused? Bit-serial inputs take more cycles; parallel inputs need more wires.",
+      "Check capacitor matching and ADC precision after layout. Compare their area and energy with a digital adder tree at the same precision."],
+    ["Implementation & silicon validation", "Simulation · layout · tape-out · test", "Does the silicon match the prediction?",
+      "Simulate across process, voltage and temperature corners. After place and route, extract parasitics and check timing and read margins again before tape-out.",
+      "If a column fails at low voltage, compare its measured offset with simulated mismatch and the extracted bitline load.",
+      "Sweep voltage and clock rate on the chip. Feed the measured limits back into throughput and energy estimates for the workload."]
   ],
   zh: [
-    ["模型", "算法映射", "一层网络怎样分批执行？", "片上空间有限，一层网络往往要分块计算。分块越小，局部存储压力越低，同一份权重却可能需要多次读取。", "张量", "分块", "调度"],
-    ["数据流", "数据复用与搬运", "读一次，供多个单元使用", "将一块输入广播给多个计算单元，可以减少重复读取。把部分和留在单元附近，还能省去中间结果的往返搬运。", "缓冲区", "计算阵列", "局部累加"],
-    ["芯片架构", "存储层次", "把权重放到计算核上方", "每个核就近读取自己的权重分块，能减少跨核搬运。如果分块不均，部分通道会空闲，另一些核却还在等待数据。", "DRAM", "垂直通道", "逻辑层"],
-    ["混合信号存算电路", "电路与存储介质", "累加发生在哪里？", "SRAM 和 eDRAM 保存数据的方式不同。以电流域计算为例，选中单元的电流先在阵列位线上汇合，再进行模数转换。读出裕量会限制同时开启的行数。", "选行", "位线累加", "ADC"],
-    ["数字与模拟实现", "前后端工具链", "从两条路径走向版图", "数字后端在时序约束下完成标准单元的布局布线，模拟版图还要考虑器件匹配与对称性。两条路径都需要提取寄生参数，回到设计中复查。", "RTL", "器件", "版图"],
-    ["流片、芯片测试与分析", "硅后验证", "芯片在哪些条件下能稳定工作？", "逐点改变电压和频率，测出通过与失效的边界。把边界与时序预测对照，判断哪些工作条件值得进一步排查。", "芯片", "测试", "电压与频率"]
+    ["模型与工作负载", "Qwen2.5-7B · 28 层解码器", "首个 token 生成前后，瓶颈有何变化？",
+      "Prefill 并行处理提示词，多个 token 一起做注意力和前馈网络（FFN）计算。Decode 每步为每条序列生成一个 token，并读取不断增长的 KV 缓存。GQA 让 28 个查询头共享 4 个 KV 头。",
+      "提示词越长，首个 token 的等待时间通常越长。开始生成后，还要看相邻 token 的输出间隔。",
+      "按 Prefill 的矩阵规模配置算力，再看 Decode 时存储系统能否及时送达权重和缓存的 KV。"],
+    ["芯片架构", "计算组织与封装互连", "权重放在哪里，离计算单元有多远？",
+      "GPU 或 NPU 可以和专用加速器共享存储。近存 ASIC 缩短权重传输路径，存内计算则把部分乘加移入阵列。采用 Chiplet 时，还要决定裸片如何排布和互连。",
+      "Prefill 时，多个 token 可以复用同一组权重。单路 Decode 的复用机会更少，对存储带宽更敏感。",
+      "优先让计算分块就近取数。若部分和要跨裸片归约，就要核对互连带宽能否承受这部分流量。"],
+    ["数据流", "异构 SoC · 片上网络 NoC", "哪些中间结果可以留在片上？",
+      "把矩阵乘法和激活层融合，中间结果就能留在本地 SRAM。NPU 计算当前分块时，DMA 可以预取下一块。若两次传输争用同一条 NoC 链路，预取就可能来不及。",
+      "融合省下的写回时间，能否抵消模块重构和跨核搬运的开销？这决定了哪些算子适合放在一起。",
+      "排布每个分块的到达时刻，让输入赶上已装载的权重。即便峰值带宽足够，到数太晚也会让阵列空等。"],
+    ["混合信号存内计算电路", "矩阵乘法 · SRAM / eDRAM", "一次让多少行同时参与计算？",
+      "大阵列可以一次累加更多乘积，但映射小矩阵时可能空出一批行。SRAM 在供电时保持权重，eDRAM 则要给刷新留出时间，两者能用于计算的周期不同。",
+      "权重何时装好，能复用几次？输入按位串行送入要多花几个周期，并行送入则要增加布线。",
+      "从版图核对电容匹配和 ADC 精度，再按相同的计算精度，比较模拟读出与数字加法树的面积和能耗。"],
+    ["实现与硅后验证", "仿真 · 后端版图 · 流片 · 测试", "实测结果和仿真差在哪里？",
+      "先在不同工艺角、电压和温度下仿真。布局布线后提取寄生参数，流片前再次核对时序和读出裕量。",
+      "如果某列在低电压下出错，就把实测偏移与失配仿真、版图提取的位线负载对照，定位误差来源。",
+      "在芯片上扫描电压和时钟频率，找出可靠工作范围，再用实测边界重新估算负载的吞吐和能耗。"]
   ]
 };
 
-function diagram(index, labels) {
-  const teal = "#087e82", blue = "#3265ad", rust = "#be5d2f";
+function diagram(index, lang) {
+  const teal = "#087e82", blue = "#3265ad", rust = "#be5d2f", ink = "#34484d";
+  const zh = lang === "zh";
   let body = "";
-  function rect(x,y,w,h,fill,delay) {
-    const pulse = delay == null ? "" : `class="map-mark" style="animation-delay:${delay}s"`;
-    body += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${pulse}/>`;
+  function rect(x,y,w,h,fill,delay=0,rx=3) {
+    body += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" class="map-mark" style="animation-delay:${delay}s"/>`;
   }
-  function wire(d, color = rust, delay = 0) {
+  function wire(d,color=rust,delay=0) {
     body += `<path d="${d}" class="map-net"/><path d="${d}" pathLength="100" class="map-pulse" stroke="${color}" style="animation-delay:${delay}s"/>`;
   }
-  function matrix(x, y, cols, rows, size, color) {
-    for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
-      rect(x+c*size,y+r*size,size-2,size-2,color(r,c), (r+c)*.1);
-    }
+  function text(x,y,value,size=13,anchor="middle",color=ink) {
+    body += `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${color}">${value}</text>`;
   }
-  function label(x, y, value) { body += `<text x="${x}" y="${y}">${value}</text>`; }
-  const [a,b,c] = labels;
+  function box(x,y,w,title,color=teal,delay=0) {
+    rect(x,y,w,30,color===teal ? "#d4ebe7" : color===blue ? "#dce7f6" : "#f7e2d2",delay);
+    text(x+w/2,y+20,title,15,"middle",color);
+  }
   if (index === 0) {
-    matrix(13,50,8,8,13,(r,k)=>[teal,rust,blue,"#716c51"][2*(r>>2)+(k>>2)]);
-    for (let n=0;n<4;n++) {
-      const x=177+n%2*68,y=40+Math.floor(n/2)*68;
-      const color=[teal,rust,blue,"#716c51"][n];
-      wire(`M118 101 H148 V${y+26} H${x}`,color,n*.25);
-      matrix(x,y,4,4,13,()=>color);
-      rect(336,43+n*31,119,22,"#edf0ee");
-      rect(336+12*n,43+n*31,72,22,color,.8+n*.25);
-      wire(`M298 ${y+26} H316 V${54+n*31} H336`,color,.5+n*.25);
+    box(8,10,60,"Norm"); box(90,10,80,"GQA",blue,.2);
+    box(194,10,62,"Norm",teal,.6); box(278,10,64,"FFN",rust,.8);
+    wire("M68 25H90M170 25H194M256 25H278M342 25H366",teal,.1);
+    text(394,30,"×28",17);
+    wire("M15 40V53H181V25M201 40V53H355V25",rust,.3);
+    wire("M130 40V70H171",blue,.4);
+    text(220,75,"KV cache",15,"middle",blue);
+    const prefix = zh ? "预填充" : "Prefill", step = zh ? "逐词解码" : "Decode";
+    text(9,108,prefix,16,"start",teal); text(9,148,step,16,"start",rust);
+    for (let i=0;i<10;i++) {
+      rect(100+25*i,90,20,22,"#4aa99e",.1*i);
+      rect(100+25*i,130,20,22,"#73a2d6",.85+.08*i);
     }
-    label(64,203,a); label(236,203,b); label(397,203,c);
+    wire("M269 70H356V141H377",blue,1.2);
+    rect(377,130,37,22,"#f2ab74",1.55); text(395,147,"+1",16);
   } else if (index === 1) {
-    matrix(12,58,4,6,15,()=>blue);
-    for(let r=0;r<4;r++) {
-      const y=40+42*r;
-      wire(`M74 102 H108 V${y} H384`,teal,r*.23);
-      for(let k=0;k<4;k++) {
-        const x=144+55*k;
-        rect(x,y-15,39,30,"#d3e9e6");
-        rect(x+5,y-10,19,20,teal,r*.23+k*.23);
-        rect(x+27,y-10,7,20,blue,r*.23+k*.23+.3);
+    ["GPU","NPU","ASIC",zh ? "近存" : "NMC","CIM"].forEach((v,i) => {
+      const x = 7+i*84;
+      box(x,8,74,v,i<3 ? blue : teal,i*.13);
+      wire(`M${x+37} 38V52`,teal,i*.1);
+    });
+    wire("M44 52H380",teal,.4);
+    ["2.5D","3D","3.5D"].forEach((v,i) => {
+      const x = 9+i*140;
+      wire(`M${x+61} 52V68`,blue,.7);
+      rect(x,121,122,8,"#80979a");
+      if (i !== 1) {
+        rect(x+4,95,49,23,blue,.45); rect(x+69,95,49,23,teal,.6);
+        wire(`M${x+29} 115V124H${x+93}V115`,rust,.9);
       }
-      rect(384,y-12,66,24,rust,1+r*.23);
-    }
-    label(46,207,a);label(243,207,b);label(395,207,c);
+      if (i !== 0) {
+        const a = i === 1 ? x+31 : x+69, w = i === 1 ? 60 : 49;
+        if (i === 1) rect(a,95,w,23,blue,.5);
+        for (let k=0;k<2;k++) rect(a,69+k*13,w,10,k ? teal : "#68b7ac",.72+k*.16);
+        for (let j=1;j<=3;j++) wire(`M${a+w*j/4} 73V113`,rust,.8+j*.14);
+      }
+      text(x+61,152,v,16);
+    });
   } else if (index === 2) {
-    for(let k=0;k<4;k++) {
-      const x=112+88*k;
-      for(let r=0;r<3;r++) {
-        rect(x,20+r*34,79,24,"#d7e9e6");
-        for(let j=0;j<6;j++) rect(x+5+j*12,24+r*34,9,16,teal,(k+r)*.3);
-      }
-      rect(x,166,79,33,"#f3dcce");
-      for(let j=0;j<5;j++)rect(x+6+j*14,172,11,21,rust,.3+k*.37);
-      wire(`M${x+31} 166 V${32+k%3*34}`,rust,.31*k);
-      wire(`M${x+48} ${32+k%3*34} V166`,blue,.31*k+1.2);
+    box(5,12,65,"DRAM",blue); box(108,12,62,"DMA",blue,.2);
+    box(208,12,71,"SRAM",teal,.4); box(336,12,82,"NPU",rust,.6);
+    wire("M70 27H108M170 27H208M279 27H336",blue);
+    wire("M377 42V58H245V42",teal,.6); text(308,75,"NoC",15);
+    text(5,105,zh ? "预取" : "Fetch",15,"start",blue); text(5,143,zh ? "计算" : "Compute",15,"start",teal);
+    for (let i=0;i<3;i++) {
+      const x=84+i*84;
+      box(x,85,78,`T${i}`,blue,i*.55);
+      box(x+84,123,78,`T${i}`,teal,.55+i*.55);
+      wire(`M${x+76} 114l10 11`,rust,i*.55+.32);
     }
-    label(51,68,a);label(51,145,b);label(51,188,c);
   } else if (index === 3) {
+    text(29,19,zh ? "输入" : "Input",15,"middle",blue);
+    text(157,19,zh ? "权重阵列" : "Weights",15,"middle",teal);
     for(let r=0;r<5;r++) {
-      const y=26+27*r;
-      rect(18,y-7,45,14,blue,r*.18);
-      wire(`M63 ${y} H450`,blue,r*.18);
+      const y = 27 + 25*r;
+      rect(12,y+3,32,14,blue,r*.18);
+      for(let c=0;c<6;c++) rect(67+c*31,y,26,20,(r+c)%3 ? "#add7ce" : "#edd0ba",(r+c)*.11);
+      wire(`M44 ${y+10}H244`,blue,r*.18);
     }
-    for(let k=0;k<7;k++) {
-      const x=102+51*k;
-      wire(`M${x} 14 V162`,teal,k*.17);
-      for(let r=0;r<5;r++)rect(x-8,18+27*r,16,16,(k+r)%3 ? teal : "#c5d1cf",r*.1+k*.18);
-      rect(x-19,162,38,21,rust,1.2+k*.17);
-    }
-    label(41,207,a);label(240,207,b);label(421,207,c);
-  } else if (index === 4) {
-    label(42,55,a);label(42,157,b);
-    for (let i=0;i<5;i++)rect(93,25+i*13,34+[26,64,42,58,5][i],6,blue,i*.16);
-    for (let i=0;i<4;i++) {
-      rect(92+25*i,134,19,29,i%2 ? rust : teal,i*.17);
-      wire(`M${101+25*i} 134 V119 H201 V150 H275`,teal,i*.2);
-    }
-    wire("M203 51 H275",blue);
-    for(let r=0;r<5;r++) for(let k=0;k<9;k++)rect(275+k*19,13+r*15,17,13,(r+k)%3 ? teal : blue,.3+k*.14);
-    for(let r=0;r<2;r++) for(let k=0;k<8;k++)rect(275+k*21,113+r*34,19,29,Math.min(k,7-k)%2 ? teal : rust);
-    wire("M283 59 H330 V34 H368 V67 H438",rust,.8);
-    wire("M284 127 V104 H431 V127 M284 164 V184 H431 V164",blue,.9);
-    label(360,207,c);
+    for(let c=0;c<6;c++) wire(`M${80+c*31} 29V151`,teal,.5+c*.12);
+    wire("M80 151H269V42H286M269 129H286",rust,1);
+    box(286,27,128,"C + ADC",rust,1.4); box(286,114,128,zh ? "数字加法树" : "Adder tree",blue,1.4);
+    text(350,90,zh ? "模拟 / 数字" : "Analog / digital",14);
   } else {
-    rect(22,66,94,94,"#284f59");matrix(30,74,6,6,13,()=>"#9cddd3");
-    for(let i=0;i<8;i++) {
-      rect(12,70+11*i,10,5,rust);rect(116,70+11*i,10,5,rust);
-      wire(`M126 ${72+11*i} H148 V${57+12*i} H182`,blue,i*.12);
-    }
-    rect(182,41,80,127,"#dce9f0");
-    for(let i=0;i<4;i++)wire(`M189 ${70+i*27} h12 v-12 h19 v12 h15 v-12 h19`,teal,.16*i);
-    wire("M262 102 H294",rust,.8);
-    matrix(298,36,10,9,16,(r,k)=>k+1.1*r>=8 ? teal : rust);
-    label(68,206,a);label(222,206,b);label(379,206,c);
+    const titles = zh ? ["仿真","版图","流片","测试"] : ["Simulate","Layout","Fab","Test"];
+    titles.forEach((v,i) => {
+      const x = 7+107*i;
+      box(x,9,89,v,i===3 ? rust : teal,i*.33);
+      if (i<3) wire(`M${x+89} 24h18`,blue,i*.25);
+    });
+    text(8,86,zh ? "版图后仿" : "Post-layout",15,"start",blue);
+    text(8,136,zh ? "测试波形" : "Test trace",15,"start",rust);
+    wire("M126 95H184V67H293V95H415",blue,.7);
+    wire("M126 145H223V117H332V145H415",rust,1.1);
+    body += `<path d="M184 57V155M223 57V155" stroke="${ink}" stroke-dasharray="3 4" opacity=".6"/>`;
+    text(204,108,"Δt",16);
   }
-  return `<svg viewBox="0 0 470 224" aria-hidden="true">${body}</svg>`;
+  return `<svg viewBox="0 0 424 164" role="img" aria-label="${layers[lang][index][1]}">${body}</svg>`;
 }
 
 export function mount(host, lang) {
-  let selected = 2;
+  let selected = 0;
   const pyramid = document.createElement("div");
   pyramid.className = "map-pyramid";
   const detail = document.createElement("div");
   detail.className = "map-detail";
-  detail.setAttribute("aria-live","polite");
+  detail.setAttribute("aria-live", "polite");
   host.append(pyramid, detail);
-  const buttons = layers[lang].map((_,i) => {
+  const buttons = layers[lang].map((_, i) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "map-tier";
-    button.style.setProperty("--row",i);
+    button.style.setProperty("--row", i);
     button.append(document.createElement("span"));
     button.addEventListener("click", () => { selected = i; render(); });
     pyramid.append(button);
     return button;
   });
   function render() {
-    buttons.forEach((button,i)=>{
+    buttons.forEach((button, i) => {
       button.firstChild.textContent = layers[lang][i][0];
-      button.setAttribute("aria-pressed", String(i===selected));
+      button.setAttribute("aria-pressed", String(i === selected));
     });
-    const [,tag,title,body,...labels] = layers[lang][selected];
-    detail.innerHTML = `<p class="map-kicker">0${selected+1} / ${tag}</p><h4>${title}</h4><div class="map-figure">${diagram(selected,labels)}</div><p>${body}</p>`;
+    const [, tag, title, body, up, down] = layers[lang][selected];
+    const zh = lang === "zh";
+    const upLabel = zh ? ["向上 · 推理体验","向上 · 模型与负载","向上 · 芯片架构","向上 · 数据流","向上 · 电路"][selected] : ["↑ USER LATENCY","↑ WORKLOAD","↑ ARCHITECTURE","↑ DATAFLOW","↑ CIRCUITS"][selected];
+    const downLabel = zh ? ["向下 · 芯片架构","向下 · 数据流","向下 · 电路","向下 · 版图实现","向下 · 芯片测试"][selected] : ["↓ ARCHITECTURE","↓ DATAFLOW","↓ CIRCUITS","↓ LAYOUT","↓ SILICON TEST"][selected];
+    detail.innerHTML = `<p class="map-kicker">0${selected + 1} / ${tag}</p><h4>${title}</h4><div class="map-figure">${diagram(selected, lang)}</div><p class="map-summary">${body}</p><div class="map-tradeoffs"><p><span>${upLabel}</span>${up}</p><p><span>${downLabel}</span>${down}</p></div>`;
   }
   render();
   return {
-    setLanguage(value) { lang=value; render(); },
+    setLanguage(value) { lang = value; render(); },
     setActive(on) { host.style.setProperty("--map-state", on ? "running" : "paused"); }
   };
 }

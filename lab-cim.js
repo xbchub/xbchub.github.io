@@ -17,15 +17,15 @@ const modes = ["digital", "current", "charge", "edram"];
 const copy = {
   en: {
     circuit: "Circuit", mapping: "Input mapping", digital: "Digital SRAM", current: "SRAM · Current", charge: "SRAM · Charge", edram: "eDRAM",
-    serial: "Bit-serial", parallel: "Bit-parallel", cycle: "Cycle", single: "4 bits · 1 cycle", retention: "Charge decay", refresh: "Refreshing",
+    serial: "Bit-serial", parallel: "Bit-parallel", cycle: "Cycle", single: "4 bits · 1 cycle", retention: "Charge decay", refresh: "Refresh",
     operation: { serial: "AND → popcount → shift & add", parallel: "4-bit gating → adder tree", current: "Current sum on the bitline → ADC", charge: "Charge sharing → bitline voltage → ADC", edram: "Dynamic storage → sense → accumulate" },
-    ideal: "Ideal model", input: "Input", count: "Popcount", sum: "Sum", output: "Output", accumulate: "Shift & add"
+    input: "Input", count: "Popcount", sum: "Sum", output: "Output", accumulate: "Shift & add"
   },
   zh: {
     circuit: "电路", mapping: "输入方式", digital: "数字 SRAM", current: "SRAM 电流域", charge: "SRAM 电荷域", edram: "eDRAM",
-    serial: "位串行", parallel: "位并行", cycle: "周期", single: "4 位 · 1 个周期", retention: "电荷衰减", refresh: "全阵列刷新",
+    serial: "位串行", parallel: "位并行", cycle: "周期", single: "4 位 · 1 个周期", retention: "电荷衰减", refresh: "刷新",
     operation: { serial: "按位与 → 计数 → 移位累加", parallel: "四位并行门控 → 加法树归约", current: "位线电流累加 → ADC", charge: "电荷共享 → 位线电压 → ADC", edram: "动态存储 → 感测 → 累加" },
-    ideal: "理想模型", input: "输入", count: "列计数", sum: "列求和", output: "输出", accumulate: "移位累加"
+    input: "输入", count: "列计数", sum: "列求和", output: "输出", accumulate: "移位累加"
   }
 };
 
@@ -86,8 +86,13 @@ function diagram(width, height, mode, cycle, labels) {
       const signal = product ? orange : wire;
       const line = (d, thickness = 1.6) => path(d, product ? "#dfa27d" : wire, thickness) + (product ? pulse(d, orange, thickness + .8) : "");
       sum += product;
-      drawing += box(w, y, size, Math.min(step * .51, 29), weight ? teal : "#fff", weight ? teal : "#c7d5da");
-      drawing += text(w, y, weight, weight ? "#fff" : gray, Math.max(compact ? 12 : 14, Math.min(18, size * .8)));
+      const cellH = Math.min(step * .51, 29);
+      if (mode === "edram") {
+        drawing += `<g class="cim-cell" data-row="${i}" data-col="${j}">`;
+        drawing += box(w,y,size,cellH,"#e3ebed", "#9fb5ba") + box(w,y,size,cellH,weight ? teal : "#fff");
+        drawing += `</g>`;
+      } else drawing += box(w, y, size, cellH, weight ? teal : "#fff", weight ? teal : "#c7d5da");
+      drawing += text(w, y, weight, weight ? "#fff" : gray, Math.max(compact ? 12 : 14, Math.min(18, size * .8)), mode === "edram" ? "cim-bit" : "");
       const start = w + size / 2;
       const tap = y - step * .385;
       const drive = (serial ? planes[b][i] : x) ? blue : wire;
@@ -148,9 +153,6 @@ function diagram(width, height, mode, cycle, labels) {
     drawing += box(center, busY + 18, Math.min(126, pitch - 7), 25, "#fff", "#c6d6d8");
     drawing += text(center, busY + 18, reading, mode === "charge" ? blue : orange, pitch < 55 ? 12 : font, "cim-reading");
   });
-  if (mode === "edram") {
-    drawing += `<rect class="cim-decay" x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" rx="5" fill="#294e5a"/>`;
-  }
   drawing += `</g>`;
   inputs.forEach((x, i) => {
     const y = row(i), h = Math.min(30, step * .68);
@@ -202,7 +204,7 @@ export function mount(host, lang) {
       <span class="cim-status" data-cim-status></span>
     </div>
     <svg class="cim-svg" role="img"></svg>
-    <div class="cim-foot"><span data-cim-caption></span><span data-cim-note></span></div>`;
+    <div class="cim-foot" data-cim-caption></div>`;
   host.append(root);
   const svg = root.querySelector("svg");
   const status = root.querySelector(".cim-status");
@@ -211,25 +213,40 @@ export function mount(host, lang) {
   let mode = "digital", bitMode = "serial";
   let active = false, frame = 0, elapsed = 0, last = 0, cycle = 0;
   const operation = () => mode === "digital" ? bitMode : mode;
+  let storage, lastRefresh;
 
   function draw() {
     const width = svg.clientWidth, height = svg.clientHeight;
     if (!width || !height) return;
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.innerHTML = diagram(width, height, operation(), cycle, copy[lang]);
+    if (mode === "edram") {
+      storage = [...svg.querySelectorAll(".cim-cell")];
+      refreshCells();
+    }
+  }
+
+  function refreshCells() {
+    lastRefresh = elapsed;
+    const t = copy[lang];
+    const phase = elapsed / 700 % inputs.length;
+    const row = Math.floor(phase);
+    const restore = .38;
+    for (const cell of storage) {
+      const i = +cell.dataset.row, j = +cell.dataset.col;
+      const age = (phase - i + inputs.length) % inputs.length;
+      const loss = age < restore ? 1 - age / restore : (age - restore) / (inputs.length - restore);
+      const leakage = .43 + .09 * ((i + 3*j) % 4);
+      cell.lastChild.style.opacity = (1 - loss * leakage).toFixed(3);
+      cell.classList.toggle("is-refreshing", age < restore);
+    }
+    const next = phase - row < restore ? `${t.refresh} R${row}` : t.retention;
+    if (status.textContent !== next) status.textContent = next;
   }
 
   function updateStatus() {
     const t = copy[lang];
-    if (mode === "edram") {
-      const phase = elapsed % 4200;
-      const refreshing = phase >= 3500;
-      const dim = refreshing ? (4200 - phase) / 700 : phase / 3500;
-      root.style.setProperty("--cim-decay-opacity", (.55 * dim).toFixed(3));
-      root.dataset.refreshing = String(refreshing);
-      const next = refreshing ? t.refresh : t.retention;
-      if (status.textContent !== next) status.textContent = next;
-    } else if (mode === "digital") {
+    if (mode === "digital") {
       status.textContent = bitMode === "serial" ? `${t.cycle} ${cycle + 1}/${bits.length} · b${cycle}` : t.single;
     } else {
       status.textContent = mode === "current" ? "I = Σ Iᵢ" : "V = Σ Qᵢ / Σ Cᵢ";
@@ -249,17 +266,17 @@ export function mount(host, lang) {
       button.setAttribute("aria-pressed", String(cimMode === mode || cimBit === bitMode));
     }
     root.querySelector("[data-cim-caption]").textContent = t.operation[operation()];
-    root.querySelector("[data-cim-note]").textContent = t.ideal;
     svg.setAttribute("aria-label", `${t[mode]}: ${t.operation[operation()]}`);
-    updateStatus();
+    if (mode !== "edram") updateStatus();
     draw();
   }
 
   function tick(now) {
     if (last) elapsed += now - last;
     last = now;
-    if (mode === "edram") updateStatus();
-    else {
+    if (mode === "edram") {
+      if (elapsed - lastRefresh >= 32) refreshCells();
+    } else {
       const next = Math.floor(elapsed / 1100) % bits.length;
       if (next !== cycle) {
         cycle = next;

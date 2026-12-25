@@ -4,6 +4,7 @@ const labels = {
     "AI 提出带输出寄存器的 8 位加法器。工具分析位宽，在网表、仿真和版图中追踪第九位进位，工程师按 2 ns 时钟周期复核进位路径。"
   ],
   paper: ["Paper", "论文"], spec: ["Spec", "规格"], vectors: ["Workload", "工作负载"], tests: ["Tests", "测试向量"],
+  library: ["Cell library", "工艺库"], dataflow: ["Dataflow", "数据流"], architecture: ["Arch.", "架构"],
   proposal: ["AI proposal · RTL", "AI 候选方案 · RTL"], target: ["8-bit add · 2 ns clock", "8 位加法 · 时钟周期 2 ns"],
   analysis: ["RTL width analysis", "源码位宽分析"], gates: ["Gate netlist", "门级网表"],
   simulation: ["Simulation", "波形仿真"], layout: ["Physical layout", "布局布线"],
@@ -182,6 +183,20 @@ function network(narrow) {
   </g>`;
 }
 
+function designInputs(narrow) {
+  const arrowPath = narrow ? "M85 147H104L115 138M214 147H198L187 138" : "M199 201V181L205 150M207 270H254V174L234 165";
+  const lib = narrow ? [12,130] : [170,221];
+  const flow = narrow ? [218,130] : [170,291];
+  return `${trace(arrowPath, .47, .8, "blue")}
+    <g class="design-sheet design-blue" transform="translate(${lib})">
+      ${label("library",0,0)}<text y="21">.lib</text><text y="41">LEF</text>
+    </g>
+    <g class="design-sheet design-teal" transform="translate(${flow})">
+      ${label("architecture",0,0)}${label("dataflow",0,20)}
+      <text y="41">ADD → Q</text>
+    </g>`;
+}
+
 const part = (name, x, y, contents) => `<g class="design-${name}" transform="translate(${x} ${y})">${contents}</g>`;
 function arrow(d, at, x, y, angle = 0, color = "teal") {
   return `<g class="design-arrow design-${color}">${trace(d, at, .75, color)}
@@ -225,7 +240,7 @@ function artwork(mode) {
       ${arrow("M854 316H884", 8.3, 884, 316, 0, "blue")}
       ${arrow("M1012 390V403Q1012 417 998 417H275Q261 417 261 403V163", 10.5, 261, 163, -90, "orange")}`;
   }
-  return `${part("papers", 12, verticalInput ? 6 : 20, papers(verticalInput))}${network(verticalInput)}
+  return `${part("papers", 12, verticalInput ? 6 : 20, papers(verticalInput))}${designInputs(verticalInput)}${network(verticalInput)}
     ${verticalInput ? arrow("M151 178V183", 1.43, 151, 183, 90) + arrow("M151 363V377", 3, 151, 377, 90) : arrow("M274 119H283", 1.34, 283, 119)}
     ${part("rtl", ...pos[0], proposal())}${part("tree", ...pos[1], analysis())}
     ${part("gates", ...pos[2], gates())}${part("scope", ...pos[3], simulation())}

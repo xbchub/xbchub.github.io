@@ -1,6 +1,6 @@
 const copy = {
   zh: {
-    lab: { title: "让研究动起来", stack: "3D 近存", cim: "CIM 电路", design: "AI 辅助设计", solver: "组合优化", map: "研究地图", stackTitle: "面向大模型推理的 3D 堆叠近存架构", cimTitle: "存算一体电路", designTitle: "AI 辅助芯片设计", solverTitle: "组合优化", mapTitle: "从算法到芯片" },
+    lab: { title: "让研究动起来", stack: "3D 近存", cim: "存内计算", design: "AI 辅助设计", solver: "组合优化", map: "研究地图", stackTitle: "面向大模型推理的 3D 堆叠近存架构", cimTitle: "存内计算电路", designTitle: "AI 辅助芯片设计", solverTitle: "组合优化", mapTitle: "从算法到芯片" },
     nav: { about: "关于", research: "研究", experience: "经历", publications: "论文" },
     profile: { name: "许柏城", native: "Bocheng Xu", role: "北京大学集成电路学院<br>博士研究生 · 2027 届", location: "北京，中国", topicsLabel: "研究方向" },
     links: { resume: "简历 <small>(pending)</small>" },
@@ -16,7 +16,7 @@ const copy = {
     footer: { note: "AI 芯片架构 · 混合信号存算一体电路 · 3D 堆叠近存架构 · AI 辅助芯片设计" }
   },
   en: {
-    lab: { title: "Research in motion", stack: "3D memory", cim: "CIM circuits", design: "AI for design", solver: "Optimization", map: "Research map", stackTitle: "3D-stacked memory for LLM inference", cimTitle: "Compute in memory", designTitle: "AI-assisted chip design", solverTitle: "Combinatorial optimization", mapTitle: "From algorithms to silicon" },
+    lab: { title: "Research in motion", stack: "3D memory", cim: "CIM", design: "AI for design", solver: "Optimization", map: "Research map", stackTitle: "3D-stacked memory for LLM inference", cimTitle: "Compute-in-memory circuits", designTitle: "AI-assisted chip design", solverTitle: "Combinatorial optimization", mapTitle: "From algorithms to silicon" },
     nav: { about: "About", research: "Research", experience: "Experience", publications: "Publications" },
     profile: { name: "Bocheng Xu", native: "许柏城", role: "School of Integrated Circuits<br>Ph.D. candidate · Class of 2027", location: "Beijing, China", topicsLabel: "Research focus" },
     links: { resume: "Resume <small>(pending)</small>" },

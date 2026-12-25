@@ -1,4 +1,4 @@
-const count = 24;
+const count = 64;
 const temperatures = [1, 2, 3, 5, 8, 13];
 const colors = ["#3265ad", "#087e82", "#6a90c4", "#47a69c", "#c05828", "#9d463a"];
 const stepMs = 140;
@@ -7,15 +7,15 @@ const endStep = 240;
 
 const labels = {
   en: {
-    title: "Ising model", mode: "Topology", dense: "Dense", lattice: "Lattice", bipartite: "Bipartite",
-    graph: "3D Ising graph, lowest energy configuration observed", spins: "spins", edges: "couplings",
+    title: "Spin network", mode: "Topology", dense: "Dense", lattice: "Lattice", bipartite: "Bipartite",
+    graph: "3D spin network, lowest-energy configuration observed", spins: "spins", edges: "couplings",
     best: "Best so far", parallel: "Parallel tempering", swaps: "Exchanges", step: "Step",
     trail: "Replica exchanges across temperature levels", plot: "Energy at high and low temperature and lowest energy seen at any temperature",
     hot: "Hot", cold: "Cold", energy: "Energy"
   },
   zh: {
-    title: "Ising 模型", mode: "拓扑", dense: "稠密", lattice: "晶格", bipartite: "二分图",
-    graph: "三维 Ising 图，本轮已找到的最低能量构型", spins: "个自旋", edges: "条耦合边",
+    title: "自旋网络", mode: "拓扑", dense: "稠密", lattice: "晶格", bipartite: "二分图",
+    graph: "三维自旋网络，本轮已找到的最低能量构型", spins: "个自旋", edges: "条耦合边",
     best: "本轮最低", parallel: "并行回火", swaps: "交换次数", step: "步数",
     trail: "不同温度之间的副本交换轨迹", plot: "高温、低温与所有温度下本轮已找到的最低能量",
     hot: "高温", cold: "低温", energy: "能量"
@@ -35,10 +35,10 @@ function makeGraph(name) {
   const random = randomSource(0x42a5bc);
   const edges = [];
   const points = Array.from({ length: count }, (_, i) => {
-    if (name === "lattice") return [i % 4 - 1.5, 1 - Math.floor(i / 4) % 3, Math.floor(i / 12) - 0.5];
+    if (name === "lattice") return [i % 4 - 1.5, 1.5 - Math.floor(i / 4) % 4, Math.floor(i / 16) - 1.5];
     if (name === "bipartite") {
-      const angle = Math.PI * (i % 12) / 6;
-      return [i < 12 ? -1 : 1, Math.cos(angle), Math.sin(angle)];
+      const angle = Math.PI * (i % 32) / 16;
+      return [i < 32 ? -1 : 1, Math.cos(angle), Math.sin(angle)];
     }
     const y = 1 - (2 * i + 1) / count;
     const r = Math.sqrt(1 - y * y);
@@ -48,8 +48,8 @@ function makeGraph(name) {
   for (let a = 0; a < count; a++) {
     for (let b = a + 1; b < count; b++) {
       if (name === "lattice" && points[a].reduce((d, x, i) => d + Math.abs(x - points[b][i]), 0) !== 1) continue;
-      if (name === "bipartite" && (a >= 12 || b < 12 || ![0, 1, 4, 7, 10].includes((b - a) % 12))) continue;
-      if (name === "dense" && random() > 0.44) continue;
+      if (name === "bipartite" && (a >= 32 || b < 32 || ![0, 1, 4, 7, 10].includes((b - a) % 32))) continue;
+      if (name === "dense" && random() > 0.22) continue;
       const weight = (random() < 0.5 ? -1 : 1) * (1 + Math.floor(random() * 3));
       edges.push([a, b, weight]);
     }
@@ -174,13 +174,14 @@ function view(canvas, THREE) {
       const depth = 0.72 + 0.14 * (a.z + b.z);
       ctx.strokeStyle = weight > 0 ? "#3265ad" : "#c05828";
       ctx.lineWidth = 0.7 + Math.abs(weight) * 0.37;
-      ctx.globalAlpha = (satisfied ? 0.52 : 0.23) * depth;
+      const dense = graph.name === "dense";
+      ctx.globalAlpha = (dense ? (satisfied ? 0.15 : 0.045) : (satisfied ? 0.52 : 0.23)) * depth;
       line(a, b, 0, 1);
       const phase = (time * (0.00032 + Math.abs(weight) * 0.00006) + index * 0.618) % 1;
-      if (phase >= 0.45) continue;
-      const t = phase / 0.45;
+      if (phase >= (dense ? 0.08 : 0.45)) continue;
+      const t = phase / (dense ? 0.08 : 0.45);
       ctx.globalAlpha = depth * Math.sin(t * Math.PI) * (satisfied ? 1 : 0.6);
-      ctx.lineWidth += 1.4;
+      ctx.lineWidth += dense ? 1.1 : 1.4;
       line(a, b, Math.max(0, t - 0.08), t);
     }
     ctx.globalAlpha = 1;
@@ -189,7 +190,7 @@ function view(canvas, THREE) {
       const { x, y, z, changed } = projected[index];
       const up = best.spins[index] > 0;
       const flash = Math.max(0, 1 - (time - (changed ?? -500)) / 460);
-      const radius = Math.max(7, unit * 0.031) * (1 + z * 0.24 + 0.2 * flash);
+      const radius = Math.max(3.8, unit * 0.017) * (1 + z * 0.2 + 0.16 * flash);
       const ink = up ? "#087e82" : "#c05828";
       if (flash) {
         ctx.beginPath();
@@ -264,8 +265,8 @@ function drawExchanges(svg, { replicas, orders }) {
       <line x1="${left}" x2="${end}" y1="${cy}" y2="${cy}"/>
       <text x="${w - 1}" y="${cy}" text-anchor="end">${replica.energy}</text>`;
     if (tx) {
-      const bars = replica.spins.map((spin, i) => `M${tx + i * 3} ${cy}v${spin * -7}`).join("");
-      body += `<path d="${bars}" stroke="${colors[replica.id]}" stroke-width="2"/>`;
+      const bars = replica.spins.map((spin, i) => `M${tx + i * 1.25} ${cy}v${spin * -7}`).join("");
+      body += `<path d="${bars}" stroke="${colors[replica.id]}" stroke-width="1.2"/>`;
     }
   }
   for (const [id, color] of colors.entries()) {
