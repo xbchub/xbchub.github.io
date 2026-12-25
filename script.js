@@ -54,8 +54,13 @@ function renderLanguage() {
 
 languageButtons.forEach((button) => {
   button.addEventListener("click", () => {
+    const lab = document.querySelector("#interactive-lab");
+    const bounds = lab.getBoundingClientRect();
     lang = button.dataset.setLang;
     renderLanguage();
+    if (bounds.top < innerHeight / 2 && bounds.bottom > innerHeight / 2) {
+      window.scrollBy({ top: lab.getBoundingClientRect().top - bounds.top, behavior: "instant" });
+    }
   });
 });
 

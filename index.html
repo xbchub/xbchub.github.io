@@ -30,7 +30,8 @@
     </div>
   </header>
 
-  <main class="page-shell" id="top">
+  <main id="top">
+    <div class="page-shell">
     <aside class="profile-sidebar">
       <img class="profile-photo" src="assets/profile.jpg" alt="Bocheng Xu">
       <h1 data-i18n="profile.name">Bocheng Xu</h1>
@@ -133,7 +134,11 @@
         </ul>
       </section>
 
-      <section class="section-block interactive-lab" id="interactive-lab">
+    </div>
+    </div>
+
+    <section class="section-block interactive-lab" id="interactive-lab">
+      <div class="lab-inner">
         <div class="section-kicker">06 · <span data-i18n="sections.lab">INTERACTIVE LAB</span></div>
         <div class="section-title-row lab-heading"><h2 data-i18n="lab.title">Research in motion</h2><p data-i18n="lab.summary">Explore how workloads, data movement, memory, circuits, and design tools connect.</p></div>
         <div class="lab-tabs" role="tablist" aria-label="Interactive research modules">
@@ -159,7 +164,7 @@
           <section class="lab-panel" id="lab-panel-cim" role="tabpanel" aria-labelledby="lab-tab-cim" data-lab-panel="cim" hidden>
             <div class="lab-panel-heading"><div><p class="lab-eyebrow" data-i18n="lab.cim.eyebrow">SAME WORKLOAD · DIFFERENT DATA PATHS</p><h3 data-i18n="lab.cim.title">One workload, three CIMs</h3></div><p data-i18n="lab.cim.summary">Switch the implementation while keeping the input pattern fixed.</p></div>
             <div class="lab-workspace">
-              <div class="lab-visual cim-visual"><svg id="cim-diagram" viewBox="0 0 680 390" role="img" aria-labelledby="cim-svg-title cim-svg-desc"><title id="cim-svg-title">CIM dataflow illustration</title><desc id="cim-svg-desc">Interactive cell array and accumulation path.</desc></svg><p class="lab-visual-caption" data-cim-caption>Fixed input · 8 × 8 tile · illustrative dataflow</p></div>
+              <div class="lab-visual cim-visual"><svg id="cim-diagram" role="group"></svg><p class="lab-visual-caption" data-cim-caption aria-live="polite"></p></div>
               <div class="lab-controls">
                 <fieldset class="lab-control"><legend data-i18n="lab.cim.mode">Implementation</legend><div class="lab-segmented cim-modes"><button type="button" class="is-active" data-cim-mode="analog" data-i18n="lab.cim.analog">Analog SRAM-CIM</button><button type="button" data-cim-mode="digital" data-i18n="lab.cim.digital">Digital SRAM-CIM</button><button type="button" data-cim-mode="edram" data-i18n="lab.cim.edram">eDRAM-CIM</button></div></fieldset>
                 <div class="lab-readout" aria-live="polite"><span data-i18n="lab.cim.inspect">Selected path</span><strong data-cim-readout>Wordline → bitline accumulation → ADC</strong></div>
@@ -185,9 +190,9 @@
           <section class="lab-panel" id="lab-panel-maxcut" role="tabpanel" aria-labelledby="lab-tab-maxcut" data-lab-panel="maxcut" hidden>
             <div class="lab-panel-heading"><div><p class="lab-eyebrow" data-i18n="lab.maxcut.eyebrow">COMBINATORIAL OPTIMIZATION · ISING</p><h3 data-i18n="lab.maxcut.title">Watch a cut take shape</h3></div><p data-i18n="lab.maxcut.summary">Flip a node or play a local search. The objective updates from the graph state.</p></div>
             <div class="lab-workspace maxcut-workspace">
-              <div class="lab-visual maxcut-visual"><svg id="maxcut-graph" viewBox="0 0 720 440" role="img" aria-labelledby="maxcut-title maxcut-desc"><title id="maxcut-title">Interactive weighted Max-Cut graph</title><desc id="maxcut-desc">Click nodes to switch partitions and change the cut weight.</desc></svg><p class="lab-visual-caption" data-i18n="lab.maxcut.caption">Click any node to flip its partition · edge weights are illustrative</p></div>
+              <div class="lab-visual maxcut-visual"><svg id="maxcut-graph" viewBox="0 0 550 380" role="group" aria-labelledby="maxcut-title"><title id="maxcut-title">Max-Cut</title></svg><p class="lab-visual-caption" data-i18n="lab.maxcut.caption"></p></div>
               <div class="lab-controls">
-                <div class="lab-readout"><span data-i18n="lab.maxcut.objective">Current cut weight</span><strong><span data-maxcut-score>0</span><span data-i18n="lab.maxcut.of"> / 42</span></strong></div>
+                <div class="lab-readout"><span data-i18n="lab.maxcut.objective">Current cut weight</span><strong><span data-maxcut-score>0</span><span data-maxcut-of></span></strong></div>
                 <div class="lab-readout"><span data-i18n="lab.maxcut.state">Partition state</span><strong data-maxcut-state>6 / 6</strong></div>
                 <p class="lab-note" data-maxcut-status aria-live="polite">Greedy single-node local search · no global-optimum claim</p>
                 <div class="lab-sparkline"><svg viewBox="0 0 260 76" role="img" aria-label="Cut weight over local search iterations" data-maxcut-trace></svg><span data-i18n="lab.maxcut.trace">Local-search trace</span></div>
@@ -208,8 +213,10 @@
           </section>
         </div>
         <div class="lab-notes"><div><p class="lab-eyebrow" data-i18n="lab.notes.eyebrow">LAB NOTES</p><p data-lab-note>Data movement is part of the architecture, not an afterthought.</p></div><button type="button" class="lab-note-next" data-lab-note-next><span data-i18n="lab.notes.next">Another note</span><span aria-hidden="true">↻</span></button></div>
-      </section>
+      </div>
+    </section>
 
+    <div class="page-shell">
       <section class="contact-block" id="contact">
         <div><div class="section-kicker">07 · <span data-i18n="sections.contact">CONTACT</span></div><h2 data-i18n="contact.title">Get in touch</h2><p data-i18n="contact.body">For conversations on AI chip architecture, mixed-signal CIM circuits, 3D-stacked near-memory architecture, and AI-assisted chip design, please get in touch.</p></div>
         <div class="contact-links"><a href="mailto:xu.bocheng@stu.pku.edu.cn">xu.bocheng@stu.pku.edu.cn ↗</a><a href="https://orcid.org/0009-0007-6539-7896" target="_blank" rel="noreferrer">ORCID ↗</a></div>
