@@ -609,23 +609,14 @@ if (root) {
   }
 
   function bestLocalFlip() {
-    let bestNode = -1;
-    let bestGain = 0;
+    const gains = Array.from({ length: maxcutSpins.length }, () => 0);
     maxcutEdges.forEach(([a, b, weight]) => {
       const gain = maxcutSpins[a] === maxcutSpins[b] ? weight : -weight;
-      if (gain > 0) {
-        if (gain > bestGain) {
-          bestGain = gain;
-          bestNode = a;
-        }
-        const candidateB = maxcutEdges.filter((edge) => edge[0] === b || edge[1] === b).reduce((sum, [left, right, w]) => sum + (maxcutSpins[left] === maxcutSpins[right] ? w : -w), 0);
-        if (candidateB > bestGain) {
-          bestGain = candidateB;
-          bestNode = b;
-        }
-      }
+      gains[a] += gain;
+      gains[b] += gain;
     });
-    return bestNode;
+    const bestGain = Math.max(...gains);
+    return bestGain > 0 ? gains.indexOf(bestGain) : -1;
   }
 
   function stopMaxCut(message = t("lab.maxcut.paused")) {
