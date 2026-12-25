@@ -3,13 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bocheng Xu, Ph.D. candidate in Integrated Circuit Science and Engineering, working on AI chip architecture, mixed-signal CIM circuits, 3D-stacked near-memory architecture, and AI-assisted chip design.">
-  <title>Bocheng Xu | AI Chip Architecture</title>
+  <title>Bocheng Xu Homepage | Peking University | AI Chip Architecture</title>
+  <meta name="description" content="Bocheng Xu (许柏城), Ph.D. candidate at Peking University. Research, publications and interactive demonstrations of AI chip architecture, mixed-signal CIM, 3D-stacked memory and AI-assisted chip design.">
+  <link rel="canonical" href="https://xbchub.github.io/">
+  <link rel="icon" type="image/jpeg" href="assets/profile.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "url": "https://xbchub.github.io/",
+    "name": "Bocheng Xu Homepage",
+    "mainEntity": {
+      "@type": "Person",
+      "@id": "https://xbchub.github.io/#bocheng-xu",
+      "name": "Bocheng Xu",
+      "alternateName": "许柏城",
+      "url": "https://xbchub.github.io/",
+      "image": "https://xbchub.github.io/assets/profile.jpg",
+      "jobTitle": "Ph.D. candidate in Integrated Circuit Science and Engineering",
+      "affiliation": { "@type": "CollegeOrUniversity", "name": "Peking University" },
+      "sameAs": ["https://orcid.org/0009-0007-6539-7896", "https://scholar.google.com/citations?user=zjhemd4AAAAJ"]
+    }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="interactive-lab.css">
+  <link rel="stylesheet" href="lab-cim.css">
+  <link rel="stylesheet" href="lab-design.css">
+  <link rel="stylesheet" href="lab-solver.css">
+  <link rel="stylesheet" href="lab-map.css">
 </head>
 <body>
   <header class="site-header">
@@ -66,7 +91,8 @@
         <div class="quick-facts" aria-label="Profile overview">
           <div><strong>ALGORITHM → SILICON</strong><span data-i18n="facts.pipeline">Algorithm mapping · architecture · dataflow · digital / analog front-end and back-end · tape-out · testing</span></div>
           <div><strong>04 · 03 · 13+</strong><span data-i18n="facts.metrics">First-author publications · ongoing works · total public works</span></div>
-          <div><strong>JSSC · CICC · DAC · ISCAS</strong><span data-i18n="facts.venues">Selected publication venues</span></div>
+          <div><strong>6+ · 22/28 nm</strong><span data-i18n="facts.silicon">Tape-outs led</span></div>
+          <div><strong>JSSC&nbsp;· CICC&nbsp;· DAC&nbsp;· ISCAS</strong><span data-i18n="facts.venues">Selected publication venues</span></div>
         </div>
         <div class="keyword-strip" aria-label="Profile keywords">
           <span>AI Chip Architecture</span><span>Mixed-Signal CIM Circuits</span><span>3D-Stacked Near-Memory Arch.</span><span>AI-Assisted Chip Design</span>
@@ -78,7 +104,7 @@
         <div class="section-title-row"><h2 data-i18n="research.title">Research</h2><p data-i18n="research.summary">Using chips as the medium to connect computation, memory, and design automation.</p></div>
         <div class="research-list">
           <article class="research-row"><span class="row-index">01</span><div><h3 data-i18n="research.one.title">AI chip architecture &amp; 3D-stacked near-memory architecture</h3><p data-i18n="research.one.body">3D-DRAM and near-memory architectures, dataflow mapping, and design-space exploration, balancing capacity, bandwidth, caching, and PPA.</p></div><span class="row-tags">3D-DRAM · NMP · DSE</span></article>
-          <article class="research-row"><span class="row-index">02</span><div><h3 data-i18n="research.two.title">AI-assisted chip design across the stack</h3><p data-i18n="research.two.body">AI for Chip Design across algorithm mapping, architecture, RTL, digital and analog front-end / back-end implementation, verification, PPA optimization, and silicon test. Current industry work focuses on enterprise RTL / EDA workflows as one layer in this broader design loop.</p></div><span class="row-tags">AI for Chip · RTL · PPA · Silicon</span></article>
+          <article class="research-row"><span class="row-index">02</span><div><h3 data-i18n="research.two.title">AI-assisted chip design across the stack</h3><p data-i18n="research.two.body">AI for Chip Design across algorithm mapping, architecture, RTL, digital and analog front-end / back-end implementation, verification, PPA optimization, and silicon test.</p></div><span class="row-tags">AI for Chip · RTL · PPA · Silicon</span></article>
           <article class="research-row"><span class="row-index">03</span><div><h3 data-i18n="research.three.title">Mixed-signal CIM circuits</h3><p data-i18n="research.three.body">SRAM-CIM, eDRAM-CIM, and low-voltage time-domain circuits, connecting dataflow, density, energy efficiency, and silicon validation.</p></div><span class="row-tags">SRAM · eDRAM · CIM</span></article>
         </div>
       </section>
@@ -134,98 +160,44 @@
         </ul>
       </section>
 
+        <section class="contact-block" id="contact">
+          <div><div class="section-kicker">06 · <span data-i18n="sections.contact">CONTACT</span></div><h2 data-i18n="contact.title">Get in touch</h2><p data-i18n="contact.body">For conversations on AI chip architecture, mixed-signal CIM circuits, 3D-stacked near-memory architecture, and AI-assisted chip design, please get in touch.</p></div>
+          <div class="contact-links"><a href="mailto:xu.bocheng@stu.pku.edu.cn">xu.bocheng@stu.pku.edu.cn ↗</a><a href="https://orcid.org/0009-0007-6539-7896" target="_blank" rel="noreferrer">ORCID ↗</a></div>
+        </section>
+      </div>
     </div>
-    </div>
-
-    <section class="section-block interactive-lab" id="interactive-lab">
+    <footer class="site-footer"><span>© 2026 Bocheng Xu</span><span data-i18n="footer.note">AI chip architecture · mixed-signal CIM circuits · 3D-stacked near-memory architecture · AI-assisted chip design</span></footer>
+    <section class="interactive-lab" id="interactive-lab" aria-labelledby="lab-title">
       <div class="lab-inner">
-        <div class="section-kicker">06 · <span data-i18n="sections.lab">INTERACTIVE LAB</span></div>
-        <div class="section-title-row lab-heading"><h2 data-i18n="lab.title">Research in motion</h2><p data-i18n="lab.summary">Explore how workloads, data movement, memory, circuits, and design tools connect.</p></div>
-        <div class="lab-tabs" role="tablist" aria-label="Interactive research modules">
-          <button type="button" class="lab-tab is-active" role="tab" id="lab-tab-stack" aria-selected="true" aria-controls="lab-panel-stack" data-lab-tab="stack"><span class="lab-tab-index">01</span><span data-i18n="lab.tabs.stack">3D memory</span></button>
-          <button type="button" class="lab-tab" role="tab" id="lab-tab-cim" aria-selected="false" aria-controls="lab-panel-cim" tabindex="-1" data-lab-tab="cim"><span class="lab-tab-index">02</span><span data-i18n="lab.tabs.cim">CIM circuits</span></button>
-          <button type="button" class="lab-tab" role="tab" id="lab-tab-flow" aria-selected="false" aria-controls="lab-panel-flow" tabindex="-1" data-lab-tab="flow"><span class="lab-tab-index">03</span><span data-i18n="lab.tabs.flow">Design flow</span></button>
-          <button type="button" class="lab-tab" role="tab" id="lab-tab-maxcut" aria-selected="false" aria-controls="lab-panel-maxcut" tabindex="-1" data-lab-tab="maxcut"><span class="lab-tab-index">04</span><span data-i18n="lab.tabs.maxcut">Max-Cut</span></button>
-          <button type="button" class="lab-tab" role="tab" id="lab-tab-map" aria-selected="false" aria-controls="lab-panel-map" tabindex="-1" data-lab-tab="map"><span class="lab-tab-index">05</span><span data-i18n="lab.tabs.map">Research map</span></button>
+        <div class="lab-topline">
+          <div>
+            <div class="section-kicker">07 · Interactive Lab</div>
+            <h2 id="lab-title" data-i18n="lab.title">Research in motion</h2>
+          </div>
+          <button type="button" class="lab-playback" aria-label="Pause animation" title="Pause animation" disabled>
+            <!-- Lucide play and pause, ISC license -->
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <g class="lab-pause"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></g>
+              <polygon class="lab-play" points="6 3 20 12 6 21 6 3"/>
+            </svg>
+          </button>
         </div>
-        <div class="lab-panels">
-          <section class="lab-panel" id="lab-panel-stack" role="tabpanel" aria-labelledby="lab-tab-stack" data-lab-panel="stack">
-            <div class="lab-panel-heading"><div><p class="lab-eyebrow" data-i18n="lab.stack.eyebrow">3D-STACKED NEAR-MEMORY</p><h3 data-i18n="lab.stack.title">Place compute closer to data</h3></div><p data-i18n="lab.stack.summary">Separate the layers, focus a component, then follow a tile through the stack.</p></div>
-            <div class="lab-workspace">
-              <div class="lab-visual stack-visual"><div class="stack-renderer" id="stack-renderer" aria-label="Interactive 3D stack of memory and logic layers"></div><div class="stack-fallback" aria-hidden="true"><span>DRAM 03</span><span>DRAM 02</span><span>DRAM 01</span><span>LOGIC</span><span>INTERPOSER</span></div><p class="lab-visual-caption" data-stack-caption>Tensor tile · near-memory path</p></div>
-              <div class="lab-controls">
-                <fieldset class="lab-control"><legend data-i18n="lab.stack.flow">Dataflow</legend><div class="lab-segmented"><button type="button" class="is-active" data-stack-preset="tensor" data-i18n="lab.stack.tensor">Tensor tile</button><button type="button" data-stack-preset="attention" data-i18n="lab.stack.attention">Attention / KV</button><button type="button" data-stack-preset="memory" data-i18n="lab.stack.memory">Memory access</button></div></fieldset>
-                <label class="lab-control lab-range"><span data-i18n="lab.stack.explode">Explode layers</span><input type="range" min="0" max="100" value="24" data-stack-explode><output data-stack-explode-value>24%</output></label>
-                <fieldset class="lab-control"><legend data-i18n="lab.stack.focus">Focus layer</legend><div class="lab-layer-list"><button type="button" class="is-active" data-stack-layer="all" data-i18n="lab.stack.all">All layers</button><button type="button" data-stack-layer="memory" data-i18n="lab.stack.dram">DRAM layers</button><button type="button" data-stack-layer="logic" data-i18n="lab.stack.logic">Logic layer</button><button type="button" data-stack-layer="interconnect" data-i18n="lab.stack.interconnect">Vertical links</button></div></fieldset>
-                <button type="button" class="lab-action" data-stack-play><span data-i18n="lab.stack.follow">Follow data tile</span><span aria-hidden="true">↗</span></button>
-              </div>
-            </div>
-          </section>
-          <section class="lab-panel" id="lab-panel-cim" role="tabpanel" aria-labelledby="lab-tab-cim" data-lab-panel="cim" hidden>
-            <div class="lab-panel-heading"><div><p class="lab-eyebrow" data-i18n="lab.cim.eyebrow">SAME WORKLOAD · DIFFERENT DATA PATHS</p><h3 data-i18n="lab.cim.title">One workload, three CIMs</h3></div><p data-i18n="lab.cim.summary">Switch the implementation while keeping the input pattern fixed.</p></div>
-            <div class="lab-workspace">
-              <div class="lab-visual cim-visual"><svg id="cim-diagram" role="group"></svg><p class="lab-visual-caption" data-cim-caption aria-live="polite"></p></div>
-              <div class="lab-controls">
-                <fieldset class="lab-control"><legend data-i18n="lab.cim.mode">Implementation</legend><div class="lab-segmented cim-modes"><button type="button" class="is-active" data-cim-mode="analog" data-i18n="lab.cim.analog">Analog SRAM-CIM</button><button type="button" data-cim-mode="digital" data-i18n="lab.cim.digital">Digital SRAM-CIM</button><button type="button" data-cim-mode="edram" data-i18n="lab.cim.edram">eDRAM-CIM</button></div></fieldset>
-                <div class="lab-readout" aria-live="polite"><span data-i18n="lab.cim.inspect">Selected path</span><strong data-cim-readout>Wordline → bitline accumulation → ADC</strong></div>
-                <div class="lab-control cim-extra" data-cim-extra="digital" hidden><span class="lab-control-label" data-i18n="lab.cim.bitmode">Digital mapping</span><div class="lab-segmented"><button type="button" class="is-active" data-cim-bit="serial" data-i18n="lab.cim.serial">Bit-serial</button><button type="button" data-cim-bit="parallel" data-i18n="lab.cim.parallel">Bit-parallel</button></div></div>
-                <button type="button" class="lab-action" data-cim-refresh hidden><span data-i18n="lab.cim.refresh">Trigger refresh</span><span aria-hidden="true">↻</span></button>
-                <div class="lab-legend"><span data-i18n="lab.cim.legend1">Input stays constant</span><span data-i18n="lab.cim.legend2">Path changes with the circuit</span></div>
-              </div>
-            </div>
-          </section>
-          <section class="lab-panel" id="lab-panel-flow" role="tabpanel" aria-labelledby="lab-tab-flow" data-lab-panel="flow" hidden>
-            <div class="lab-panel-heading"><div><p class="lab-eyebrow" data-i18n="lab.flow.eyebrow">AI-ASSISTED CHIP DESIGN</p><h3 data-i18n="lab.flow.title">From specification to layout</h3></div><p data-i18n="lab.flow.summary">Follow one constraint through design stages, tool checks, and another iteration.</p></div>
-            <div class="flow-stage-list" role="tablist" aria-label="Chip design stages" data-flow-stages></div>
-            <div class="lab-workspace flow-workspace">
-              <div class="lab-visual flow-visual"><div class="flow-artifact" data-flow-artifact></div><div class="flow-feedback" data-flow-feedback hidden></div></div>
-              <div class="lab-controls">
-                <fieldset class="lab-control"><legend data-i18n="lab.flow.trace">Trace a constraint</legend><div class="lab-segmented"><button type="button" class="is-active" data-flow-constraint="timing" data-i18n="lab.flow.timing">Timing</button><button type="button" data-flow-constraint="area" data-i18n="lab.flow.area">Area</button><button type="button" data-flow-constraint="power" data-i18n="lab.flow.power">Power</button></div></fieldset>
-                <label class="lab-toggle"><input type="checkbox" data-flow-ai checked><span data-i18n="lab.flow.ai">Show AI proposal</span></label>
-                <p class="lab-note" data-i18n="lab.flow.note">AI can propose. Simulation, synthesis, STA, and implementation verify.</p>
-                <button type="button" class="lab-action" data-flow-run><span data-i18n="lab.flow.run">Run one iteration</span><span aria-hidden="true">↻</span></button>
-              </div>
-            </div>
-          </section>
-          <section class="lab-panel" id="lab-panel-maxcut" role="tabpanel" aria-labelledby="lab-tab-maxcut" data-lab-panel="maxcut" hidden>
-            <div class="lab-panel-heading"><div><p class="lab-eyebrow" data-i18n="lab.maxcut.eyebrow">COMBINATORIAL OPTIMIZATION · ISING</p><h3 data-i18n="lab.maxcut.title">Watch a cut take shape</h3></div><p data-i18n="lab.maxcut.summary">Flip a node or play a local search. The objective updates from the graph state.</p></div>
-            <div class="lab-workspace maxcut-workspace">
-              <div class="lab-visual maxcut-visual"><svg id="maxcut-graph" viewBox="0 0 550 380" role="group" aria-labelledby="maxcut-title"><title id="maxcut-title">Max-Cut</title></svg><p class="lab-visual-caption" data-i18n="lab.maxcut.caption"></p></div>
-              <div class="lab-controls">
-                <div class="lab-readout"><span data-i18n="lab.maxcut.objective">Current cut weight</span><strong><span data-maxcut-score>0</span><span data-maxcut-of></span></strong></div>
-                <div class="lab-readout"><span data-i18n="lab.maxcut.state">Partition state</span><strong data-maxcut-state>6 / 6</strong></div>
-                <p class="lab-note" data-maxcut-status aria-live="polite">Greedy single-node local search · no global-optimum claim</p>
-                <div class="lab-sparkline"><svg viewBox="0 0 260 76" role="img" aria-label="Cut weight over local search iterations" data-maxcut-trace></svg><span data-i18n="lab.maxcut.trace">Local-search trace</span></div>
-                <div class="lab-action-row"><button type="button" class="lab-action" data-maxcut-play><span data-i18n="lab.maxcut.play">Play local search</span><span aria-hidden="true">▶</span></button><button type="button" class="lab-icon-action" data-maxcut-reset aria-label="Reset graph" title="Reset graph">↺</button></div>
-              </div>
-            </div>
-          </section>
-          <section class="lab-panel" id="lab-panel-map" role="tabpanel" aria-labelledby="lab-tab-map" data-lab-panel="map" hidden>
-            <div class="lab-panel-heading"><div><p class="lab-eyebrow" data-i18n="lab.map.eyebrow">RESEARCH THREADS</p><h3 data-i18n="lab.map.title">One path through the work</h3></div><p data-i18n="lab.map.summary">Select a point to see how the work connects to a lab module.</p></div>
-            <div class="research-map" data-research-map>
-              <button type="button" class="research-map-node is-active" data-map-node="workload"><span>01</span><strong data-i18n="lab.map.workload">Workload</strong></button><span class="research-map-link" aria-hidden="true"></span>
-              <button type="button" class="research-map-node" data-map-node="dataflow"><span>02</span><strong data-i18n="lab.map.dataflow">Dataflow</strong></button><span class="research-map-link" aria-hidden="true"></span>
-              <button type="button" class="research-map-node" data-map-node="memory"><span>03</span><strong data-i18n="lab.map.memory">Memory</strong></button><span class="research-map-link" aria-hidden="true"></span>
-              <button type="button" class="research-map-node" data-map-node="circuit"><span>04</span><strong data-i18n="lab.map.circuit">Circuit</strong></button><span class="research-map-link" aria-hidden="true"></span>
-              <button type="button" class="research-map-node" data-map-node="silicon"><span>05</span><strong data-i18n="lab.map.silicon">PPA / silicon</strong></button>
-            </div>
-            <div class="research-map-detail" aria-live="polite"><p class="lab-eyebrow" data-map-kicker>WORKLOAD</p><h4 data-map-title>Neural inference and combinatorial optimization</h4><p data-map-body>Start from the structure of the problem, then follow the constraints it places on data movement and compute.</p><button type="button" class="lab-action" data-map-open><span data-i18n="lab.map.open">Open related module</span><span aria-hidden="true">↗</span></button></div>
-          </section>
+        <div class="lab-tabs" role="tablist" aria-labelledby="lab-title">
+          <button type="button" role="tab" id="tab-stack" data-lab="stack" aria-selected="true" aria-controls="lab-stack"><span>01</span><strong data-i18n="lab.stack">3D memory</strong></button>
+          <button type="button" role="tab" id="tab-cim" data-lab="cim" aria-selected="false" tabindex="-1" aria-controls="lab-cim"><span>02</span><strong data-i18n="lab.cim">CIM circuits</strong></button>
+          <button type="button" role="tab" id="tab-design" data-lab="design" aria-selected="false" tabindex="-1" aria-controls="lab-design"><span>03</span><strong data-i18n="lab.design">AI for design</strong></button>
+          <button type="button" role="tab" id="tab-solver" data-lab="solver" aria-selected="false" tabindex="-1" aria-controls="lab-solver"><span>04</span><strong data-i18n="lab.solver">Optimization</strong></button>
+          <button type="button" role="tab" id="tab-map" data-lab="map" aria-selected="false" tabindex="-1" aria-controls="lab-map"><span>05</span><strong data-i18n="lab.map">Research map</strong></button>
         </div>
-        <div class="lab-notes"><div><p class="lab-eyebrow" data-i18n="lab.notes.eyebrow">LAB NOTES</p><p data-lab-note>Data movement is part of the architecture, not an afterthought.</p></div><button type="button" class="lab-note-next" data-lab-note-next><span data-i18n="lab.notes.next">Another note</span><span aria-hidden="true">↻</span></button></div>
+        <section id="lab-stack" role="tabpanel" aria-labelledby="tab-stack"><h3 data-i18n="lab.stackTitle">3D-stacked memory for LLM inference</h3><div class="lab-scene"></div></section>
+        <section id="lab-cim" role="tabpanel" aria-labelledby="tab-cim" hidden><h3 data-i18n="lab.cimTitle">Compute in memory</h3><div class="lab-scene"></div></section>
+        <section id="lab-design" role="tabpanel" aria-labelledby="tab-design" hidden><h3 data-i18n="lab.designTitle">AI-assisted chip design</h3><div class="lab-scene"></div></section>
+        <section id="lab-solver" role="tabpanel" aria-labelledby="tab-solver" hidden><h3 data-i18n="lab.solverTitle">Combinatorial optimization</h3><div class="lab-scene"></div></section>
+        <section id="lab-map" role="tabpanel" aria-labelledby="tab-map" hidden><h3 data-i18n="lab.mapTitle">From algorithms to silicon</h3><div class="lab-scene"></div></section>
       </div>
     </section>
-
-    <div class="page-shell">
-      <section class="contact-block" id="contact">
-        <div><div class="section-kicker">07 · <span data-i18n="sections.contact">CONTACT</span></div><h2 data-i18n="contact.title">Get in touch</h2><p data-i18n="contact.body">For conversations on AI chip architecture, mixed-signal CIM circuits, 3D-stacked near-memory architecture, and AI-assisted chip design, please get in touch.</p></div>
-        <div class="contact-links"><a href="mailto:xu.bocheng@stu.pku.edu.cn">xu.bocheng@stu.pku.edu.cn ↗</a><a href="https://orcid.org/0009-0007-6539-7896" target="_blank" rel="noreferrer">ORCID ↗</a></div>
-      </section>
-    </div>
   </main>
-
-  <footer class="site-footer"><span>© 2026 Bocheng Xu</span><span data-i18n="footer.note">AI chip architecture · mixed-signal CIM circuits · 3D-stacked near-memory architecture · AI-assisted chip design</span></footer>
   <script src="script.js"></script>
-  <script src="interactive-lab.js"></script>
+  <script type="module" src="interactive-lab.js"></script>
 </body>
 </html>
