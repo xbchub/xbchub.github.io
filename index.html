@@ -37,6 +37,15 @@
     }
   }
   </script>
+  <script>
+    if (location.hash === "#interactive-lab") {
+      const link = document.createElement("link");
+      link.rel = "modulepreload";
+      link.href = "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
+      link.crossOrigin = "anonymous";
+      document.head.append(link);
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
