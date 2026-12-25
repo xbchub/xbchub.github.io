@@ -105,15 +105,8 @@ new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   sync();
 }).observe(root);
-// Only complete a downward entry. Native proximity snapping also traps short upward scrolls.
-let previousY = scrollY;
-let descending = false;
-document.addEventListener("scroll", () => {
-  descending = scrollY > previousY;
-  previousY = scrollY;
-});
 document.addEventListener("scrollend", () => {
-  if (!descending || motion.matches) return;
+  if (motion.matches) return;
   const margin = parseFloat(getComputedStyle(root).scrollMarginTop);
   const distance = root.getBoundingClientRect().top - margin;
   if (distance > 2 && distance < (innerHeight - margin) * .35) {
