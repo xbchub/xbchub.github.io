@@ -1,4 +1,4 @@
-const maxDies = 8;
+const maxDies = 4;
 const palette = ["#287eae", "#44bcb5", "#ffdb46", "#f37832", "#b4231d"];
 
 // Illustrative vertical thermal resistances: each interface carries the power dissipated below it.
@@ -8,8 +8,8 @@ function thermalMap(cores, dies) {
   for (let d = 1; d <= dies; d++) {
     flux.push(cores.map(([x,,z], i) => flux[d-1][i] + .06 + .11 * Math.exp(-((x + .54)**2 + (z - (d%3-1)*.65)**2))));
   }
-  // The illustrated path to ambient has seven times the resistance of a die interface.
-  const topToAmbient = 7;
+  // The illustrated path to ambient has five times the resistance of a die interface.
+  const topToAmbient = 5;
   const heat = [];
   for (let d = dies; d >= 0; d--) {
     heat[d] = flux[d].map((q,i) => d === dies ? topToAmbient*q : heat[d+1][i]+q);
