@@ -50,7 +50,7 @@ function renderLanguage() {
     button.classList.toggle("is-active", button.dataset.setLang === lang);
     button.setAttribute("aria-pressed", String(button.dataset.setLang === lang));
   });
-  document.title = lang === "zh" ? "许柏城 Bocheng Xu | 北京大学集成电路学院" : "Bocheng Xu Homepage | Peking University | AI Chip Architecture";
+  document.title = lang === "zh" ? "许柏城 | 北京大学" : "Bocheng Xu | Peking University";
   document.dispatchEvent(new CustomEvent("homepage:language-change", { detail: { lang } }));
 }
 
