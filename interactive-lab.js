@@ -12,6 +12,14 @@ const modules = {
   map: "./lab-map.js"
 };
 const threeUrl = "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
+function preloadModule(url) {
+  if (document.querySelector(`link[rel="modulepreload"][href="${new URL(url, location.href).href}"]`)) return;
+  const link = document.createElement("link");
+  link.rel = "modulepreload";
+  link.href = url;
+  if (new URL(url, location.href).origin !== location.origin) link.crossOrigin = "anonymous";
+  document.head.append(link);
+}
 let selected = "stack";
 let language = document.documentElement.lang.startsWith("zh") ? "zh" : "en";
 let visible = false;
@@ -88,6 +96,11 @@ new IntersectionObserver(([entry], observer) => {
   observer.disconnect();
   showScene(selected);
 }, {rootMargin: "450px"}).observe(root);
+new IntersectionObserver(([entry], observer) => {
+  if (!entry.isIntersecting) return;
+  observer.disconnect();
+  for (const url of [...Object.values(modules), threeUrl]) preloadModule(url);
+}, {rootMargin: "2800px"}).observe(root);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   sync();
