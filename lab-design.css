@@ -60,7 +60,7 @@
 .design-carry { stroke: var(--design-orange); stroke-width: 4; stroke-dasharray: 100; }
 .design-probe { opacity: 0; stroke: var(--design-orange); stroke-width: 3; }
 .design-tools { font: 16px var(--mono); }
-.design-prompt { fill: var(--design-teal); font-weight: 600; }
+.design-file-arrow { fill: var(--design-teal); font-weight: 600; }
 .design-report { font-size: 15px; fill: #48595d; }
 .design-report > tspan:first-child { fill: var(--design-blue); }
 .design-ppa { font: 650 14px var(--sans); }

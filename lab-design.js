@@ -7,7 +7,7 @@ const labels = {
   library: ["Cell library", "工艺库"],
   area: ["Area", "面积"], delay: ["Delay", "时延"], latency: ["Latency", "任务延迟"],
   choices: ["AI architecture search", "AI 辅助架构探索"], rtl: ["RTL generation", "RTL 生成"],
-  gates: ["Gate netlist", "门级网表"], bit: ["Bit 7", "第 7 位"], simulation: ["Verification", "功能验证"],
+  gates: ["Gate netlist", "门级网表"], simulation: ["Verification", "功能验证"],
   mismatch: ["Mismatch", "不匹配"], match: ["Match", "匹配"],
   layout: ["Physical layout", "布局布线"], via: ["Via", "过孔"],
   repair: ["RTL repair", "RTL 修正"], review: ["Engineering review · STA & PPA", "工程师复核 · 时序与 PPA"],
@@ -114,7 +114,7 @@ function gates() {
     ${kind === "xor" ? `<path d="M-5 -16Q9 0 -5 16" fill="none"/>` : ""}
     <path d="${kind === "and" ? "M0 -16H23A16 16 0 0 1 23 16H0Z" : "M0 -16Q26 -16 39 0Q26 16 0 16Q14 0 0 -16Z"}"/>
   </g>`;
-  return `${label("gates")}<text class="design-muted" data-label="bit" x="260" y="22" text-anchor="end"></text>
+  return `${label("gates")}<text class="design-muted" x="260" y="22" text-anchor="end">[7]</text>
     ${trace("M23 54H65M23 74H65", 8.9)}
     ${trace("M32 54V141H72M44 74V161H72", 8.95, 1.1)}
     ${trace("M23 118H124V84H146M124 118V128H139", 9, 1, "orange")}
@@ -217,7 +217,7 @@ function network(narrow) {
 function tradeoffs(narrow) {
   return `${trace(narrow ? "M84 156H104L122 145" : "M205 197V175L212 149", .62, .8, "blue")}
     <g class="design-library" transform="${narrow ? "translate(12 133)" : "translate(174 213)"}">
-      ${label("library",0,0)}<text y="19">.lib</text><text y="37">LEF</text>
+      ${label("library",0,0)}<text y="19">.lib</text><text y="37">.lef</text>
     </g>
     <g class="design-frontier" transform="${narrow ? "translate(216 123)" : "translate(177 258)"}">
     <text data-label="latency" y="12"></text>
@@ -240,9 +240,9 @@ function toolchain(mode) {
   }[mode];
   const compact = mode === "compact";
   const stages = [
-    [3.8, "make sim", "sim.log", `<tspan class="design-fault" x="99">13F ≠ 100</tspan><tspan class="design-fix" x="99">100 = 100</tspan>`],
-    [8.5, "yosys -s synth.ys", "stat.rpt", "cells, area"],
-    [10.9, "openroad flow.tcl", "sta.rpt", "p_q/Q → y/D"]
+    [3.8, "tb.sv", "wave.vcd", "sim.log", `<tspan class="design-fault" x="99">13F ≠ 100</tspan><tspan class="design-fix" x="99">100 = 100</tspan>`],
+    [8.5, "tile.sv", "gates.v", "stat.rpt", "cells, area"],
+    [10.9, "gates.v", "tile.gds", "sta.rpt", "p_q/Q → y/D"]
   ];
   const step = (width-62)/3;
   const chart = [["power", .64, .78], ["delay", .88, .63], ["area", .72, .84]].map(([name, synth, routed], i) => {
@@ -257,9 +257,9 @@ function toolchain(mode) {
   return `<g class="design-tools" transform="translate(12 ${y})">
     <rect width="${columns*width}" height="${264/columns}" fill="#f4f7f7"/>
     <path stroke="#becfce" d="M0 0H${columns*width}"/>
-    ${stages.map(([at, command, file, report],i) => `<g transform="${left(i)}">
+    ${stages.map(([at, input, output, file, report],i) => `<g transform="${left(i)}">
       <rect class="design-highlight" width="${width}" height="66" data-at="${at}"/>
-      <text y="25" x="12"><tspan class="design-prompt">$ </tspan>${command}</text>
+      <text y="25" x="12">${input} <tspan class="design-file-arrow">→</tspan> ${output}</text>
       <text y="51" x="12" class="design-report"><tspan>${file}</tspan><tspan x="${compact ? 88 : 99}">${report}</tspan></text>
       <path stroke="#d2dedd" d="M${width} 8v50"/>
       ${trace(`M1 0H${width}`,at,.9,i===2 ? "orange" : "teal")}
