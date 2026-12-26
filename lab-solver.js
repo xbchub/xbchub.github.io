@@ -38,7 +38,8 @@ function makeGraph(name) {
     if (name === "lattice") return [i % 4 - 1.5, 1.5 - Math.floor(i / 4) % 4, Math.floor(i / 16) - 3.5];
     if (name === "bipartite") {
       const index = i % 64;
-      const angle = index * Math.PI * 2 / 64;
+      const twist = i < 64 ? 0 : Math.PI / 7;
+      const angle = index * Math.PI * 2 / 64 + twist;
       const radius = 1.38 + .08 * Math.sin(index * 3);
       return [i < 64 ? -1.25 : 1.25, radius * Math.cos(angle), radius * Math.sin(angle)];
     }
