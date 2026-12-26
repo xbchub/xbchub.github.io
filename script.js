@@ -16,7 +16,7 @@ const copy = {
     footer: { note: "AI 芯片架构 · 混合信号存算一体电路 · 3D 堆叠近存架构 · AI 辅助芯片设计" }
   },
   en: {
-    lab: { title: "Research in motion", stack: "3D memory", cim: "CIM", design: "AI for design", solver: "Optimization", map: "Research map", stackTitle: "3D-stacked memory for LLM inference", cimTitle: "Compute-in-memory circuits", designTitle: "AI-assisted chip design", solverTitle: "Optimization problem", mapTitle: "From algorithms to silicon" },
+    lab: { title: "Research in motion", stack: "3D memory", cim: "CIM", design: "AI for design", solver: "Optimization problem", map: "Research map", stackTitle: "3D-stacked memory for LLM inference", cimTitle: "Compute-in-memory circuits", designTitle: "AI-assisted chip design", solverTitle: "Optimization problem", mapTitle: "From algorithms to silicon" },
     nav: { about: "About", research: "Research", experience: "Experience", publications: "Publications" },
     profile: { name: "Bocheng Xu", native: "许柏城", role: "School of Integrated Circuits<br>Ph.D. candidate · Class of 2027", location: "Beijing, China", topicsLabel: "Research focus" },
     links: { resume: "Resume <small>(pending)</small>" },
