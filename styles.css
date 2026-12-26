@@ -66,6 +66,7 @@ button { color: inherit; font: inherit; }
 .intro-copy p + p { margin-top: 16px; }
 .intro-copy strong { color: var(--ink); font-weight: 800; }
 .intro-copy a, .intro-lede a { color: var(--accent-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.intro-copy .advisor-link { text-decoration: none; font-weight: 800; }
 .term { color: var(--accent); font-weight: 800; }
 .keyword-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 .keyword-strip span { padding: 5px 10px; border: 1px solid var(--line); background: var(--panel); color: var(--accent); font-size: calc(13px + var(--font-step)); font-weight: 700; }

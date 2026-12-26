@@ -125,7 +125,7 @@ function advance(run) {
 
 function view(canvas, THREE) {
   // Project with a perspective camera; composite the fine strokes and spin signs in screen space.
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 10);
   camera.position.z = 5;
   camera.updateMatrixWorld();
@@ -137,7 +137,8 @@ function view(canvas, THREE) {
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    const ratio = Math.min(2, window.devicePixelRatio);
+    // Cap high-DPI fill rate while keeping the canvas sharp on ordinary displays.
+    const ratio = Math.min(1.5, window.devicePixelRatio || 1);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);

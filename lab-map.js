@@ -144,17 +144,21 @@ function diagram(index, lang) {
 
 export function mount(host, lang) {
   let selected = 0;
+  const navigator = document.createElement("div");
+  navigator.className = "map-navigator";
+  const hint = document.createElement("p");
+  hint.className = "map-hint";
   const pyramid = document.createElement("div");
   pyramid.className = "map-pyramid";
   const detail = document.createElement("div");
   detail.className = "map-detail";
   detail.setAttribute("aria-live", "polite");
-  host.append(pyramid, detail);
+  navigator.append(hint, pyramid);
+  host.append(navigator, detail);
   const buttons = layers[lang].map((_, i) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "map-tier";
-    button.dataset.layer = String(i + 1).padStart(2, "0");
     button.style.setProperty("--row", i);
     button.append(document.createElement("span"));
     button.addEventListener("click", () => { selected = i; render(); });
@@ -162,6 +166,7 @@ export function mount(host, lang) {
     return button;
   });
   function render() {
+    hint.textContent = lang === "zh" ? "点击任意层级，查看对应的研究路径。" : "Select a layer to inspect its role in the research path.";
     buttons.forEach((button, i) => {
       const name = layers[lang][i][0];
       button.firstChild.textContent = name;

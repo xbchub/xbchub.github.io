@@ -53,12 +53,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="interactive-lab.css">
-  <link rel="stylesheet" href="lab-cim.css">
-  <link rel="stylesheet" href="lab-design.css">
-  <link rel="stylesheet" href="lab-solver.css">
-  <link rel="stylesheet" href="lab-map.css">
+  <link rel="stylesheet" href="styles.css?v=20261226-2">
+  <link rel="stylesheet" href="interactive-lab.css?v=20261226-2">
+  <link rel="stylesheet" href="lab-cim.css?v=20261226-2">
+  <link rel="stylesheet" href="lab-design.css?v=20261226-2">
+  <link rel="stylesheet" href="lab-solver.css?v=20261226-2">
+  <link rel="stylesheet" href="lab-map.css?v=20261226-2">
 </head>
 <body>
   <header class="site-header">
@@ -109,7 +109,7 @@
         <h2 data-i18n="about.title">Efficient computing chip design</h2>
         <p class="intro-lede" data-i18n="about.lede">My research connects data movement, memory organization, and circuit implementation across <span class="term">AI chip architecture</span>, <span class="term">mixed-signal CIM circuits</span>, <span class="term">3D-stacked near-memory architecture</span>, and <span class="term">AI-assisted chip design</span>.</p>
         <div class="intro-copy">
-          <p data-i18n="about.body1">I am a Ph.D. candidate in Integrated Circuit Science and Engineering at Peking University, working with <a class="advisor-link" href="https://www.paicore.cn/" target="_blank" rel="noreferrer">Prof. Yuan Wang</a>, Prof. Xiaochen Bo, and <a class="advisor-link" href="https://tangresearch.com/" target="_blank" rel="noreferrer">Prof. Xiyuan Tang</a> on related integrated-circuit research. I also work with the Architecture Group at Alibaba DAMO Academy. My training spans the full path from algorithm mapping, dataflow, and architecture design to digital / analog implementation, tape-out, and silicon testing.</p>
+          <p data-i18n="about.body1">I am a Ph.D. candidate in Integrated Circuit Science and Engineering at Peking University, working with <strong><a class="advisor-link" href="https://www.paicore.cn/" target="_blank" rel="noreferrer">Prof. Yuan Wang</a>, Prof. Xiaochen Bo, and <a class="advisor-link" href="https://tangresearch.com/" target="_blank" rel="noreferrer">Prof. Xiyuan Tang</a></strong> on related integrated-circuit research. I also work with the <strong>Architecture Group at Alibaba DAMO Academy</strong>. My training spans the full path from algorithm mapping, dataflow, and architecture design to digital / analog implementation, tape-out, and silicon testing.</p>
           <p data-i18n="about.body2">My research covers <strong>AI chip architecture</strong>, <strong>mixed-signal CIM circuits</strong>, <strong>3D-stacked near-memory architecture</strong>, and <strong>AI-assisted chip design</strong>. I study how application structure, memory hierarchy, dataflow, and circuit choices shape the performance, energy, and area of real chips.</p>
           <p data-i18n="about.body3">Across neural-network inference and combinatorial optimization, I have worked on SRAM-CIM, eDRAM-CIM, low-voltage mixed-signal computing, 3D-DRAM memory systems, and Agent for RTL / EDA optimization. The common thread is a hardware design loop that connects workload modeling, architecture exploration, implementation, PPA analysis, and silicon validation.</p>
         </div>
@@ -128,9 +128,10 @@
         <div class="section-kicker">02 · <span data-i18n="sections.research">RESEARCH</span></div>
         <div class="section-title-row"><h2 data-i18n="research.title">Research</h2><p data-i18n="research.summary">Using chips as the medium to connect computation, memory, and design automation.</p></div>
         <div class="research-list">
-          <article class="research-row"><span class="row-index">01</span><div><h3 data-i18n="research.one.title">AI chip architecture &amp; 3D-stacked near-memory architecture</h3><p data-i18n="research.one.body">3D-DRAM and near-memory architectures, dataflow mapping, and design-space exploration, balancing capacity, bandwidth, caching, and PPA.</p></div><span class="row-tags">3D-DRAM · NMP · DSE</span></article>
-          <article class="research-row"><span class="row-index">02</span><div><h3 data-i18n="research.two.title">AI-assisted chip design across the stack</h3><p data-i18n="research.two.body">AI for Chip Design across algorithm mapping, architecture, RTL, digital and analog front-end / back-end implementation, verification, PPA optimization, and silicon test.</p></div><span class="row-tags">AI for Chip · RTL · PPA · Silicon</span></article>
-          <article class="research-row"><span class="row-index">03</span><div><h3 data-i18n="research.three.title">Mixed-signal CIM circuits</h3><p data-i18n="research.three.body">SRAM-CIM, eDRAM-CIM, and low-voltage time-domain circuits, connecting dataflow, density, energy efficiency, and silicon validation.</p></div><span class="row-tags">SRAM · eDRAM · CIM</span></article>
+          <article class="research-row"><span class="row-index">01</span><div><h3 data-i18n="research.one.title">AI chip architecture</h3><p data-i18n="research.one.body">Heterogeneous compute, memory hierarchy, and dataflow mapping for efficient AI inference, balancing bandwidth, capacity, and PPA.</p></div><span class="row-tags">NPU · Dataflow · PPA</span></article>
+          <article class="research-row"><span class="row-index">02</span><div><h3 data-i18n="research.two.title">3D-stacked near-memory architecture</h3><p data-i18n="research.two.body">3D-DRAM and near-memory systems that place high-bandwidth weight access beside compute, with design-space exploration across capacity and thermal limits.</p></div><span class="row-tags">3D-DRAM · NMP · DSE</span></article>
+          <article class="research-row"><span class="row-index">03</span><div><h3 data-i18n="research.three.title">AI-assisted chip design</h3><p data-i18n="research.three.body">AI for Chip Design across algorithm mapping, architecture, RTL, digital and analog front-end / back-end implementation, verification, PPA optimization, and silicon test.</p></div><span class="row-tags">AI for Chip · RTL · Silicon</span></article>
+          <article class="research-row"><span class="row-index">04</span><div><h3 data-i18n="research.four.title">Mixed-signal CIM circuits</h3><p data-i18n="research.four.body">SRAM-CIM, eDRAM-CIM, and low-voltage time-domain circuits, connecting dataflow, density, energy efficiency, and silicon validation.</p></div><span class="row-tags">SRAM · eDRAM · CIM</span></article>
         </div>
       </section>
 
@@ -222,7 +223,7 @@
       </div>
     </section>
   </main>
-  <script src="script.js?v=20261226"></script>
-  <script type="module" src="interactive-lab.js"></script>
+  <script src="script.js?v=20261226-2"></script>
+  <script type="module" src="interactive-lab.js?v=20261226-2"></script>
 </body>
 </html>

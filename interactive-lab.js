@@ -5,11 +5,11 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const scenes = new Map();
 const loading = new Set();
 const modules = {
-  stack: "./interactive-stack.js",
-  cim: "./lab-cim.js",
-  design: "./lab-design.js",
-  solver: "./lab-solver.js",
-  map: "./lab-map.js"
+  stack: "./interactive-stack.js?v=20261226-2",
+  cim: "./lab-cim.js?v=20261226-2",
+  design: "./lab-design.js?v=20261226-2",
+  solver: "./lab-solver.js?v=20261226-2",
+  map: "./lab-map.js?v=20261226-2"
 };
 const threeUrl = "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
 function preloadModule(url) {

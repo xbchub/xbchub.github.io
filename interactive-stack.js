@@ -19,7 +19,8 @@ function thermalMap(cores, dies) {
 
 export function mount(host, lang, THREE) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Cap high-DPI fill rate while keeping the canvas sharp on ordinary displays.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   host.innerHTML = `<div class="stack-figure">
       <div class="stack-view" tabindex="0" role="group">
         <svg class="stack-axes" viewBox="-42 -42 84 84" aria-hidden="true">
