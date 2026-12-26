@@ -6,8 +6,11 @@
 .map-tier:nth-child(3) { background: #dce7f0; color: #244f77; }
 .map-tier:nth-child(4) { background: #eee5d9; color: #79512f; }
 .map-tier:nth-child(5) { background: #f0ded2; color: #884522; }
+.map-tier::before { content: attr(data-layer); position: absolute; left: calc(var(--inset) + 2.5%); top: 50%; transform: translateY(-50%); font: 13px var(--mono); opacity: .66; }
+.map-tier::after { content: "↗"; position: absolute; right: calc(var(--inset) + 2.5%); top: 50%; transform: translateY(-50%); font: 16px var(--mono); opacity: .5; }
 .map-tier:hover, .map-tier:focus-visible { background: #e9c6ba; color: var(--accent-dark); }
 .map-tier[aria-pressed=true] { background: var(--accent); color: white; }
+.map-tier[aria-pressed=true]::after { content: "●"; opacity: .9; }
 .map-tier:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
 .map-detail { min-width: 0; }
 .map-detail h4 { margin: 3px 0 4px; font-size: 23px; line-height: 1.25; }

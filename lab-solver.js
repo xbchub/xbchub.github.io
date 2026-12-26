@@ -38,7 +38,9 @@ function makeGraph(name) {
     if (name === "lattice") return [i % 4 - 1.5, 1.5 - Math.floor(i / 4) % 4, Math.floor(i / 16) - 3.5];
     if (name === "bipartite") {
       const index = i % 64;
-      return [i < 64 ? -1 : 1, index % 8 / 3.5 - 1, 1 - Math.floor(index / 8) / 3.5];
+      const angle = index * Math.PI * 2 / 64;
+      const radius = 1.38 + .08 * Math.sin(index * 3);
+      return [i < 64 ? -1.25 : 1.25, radius * Math.cos(angle), radius * Math.sin(angle)];
     }
     const y = 1 - (2 * i + 1) / count;
     const r = Math.sqrt(1 - y * y);
@@ -50,10 +52,8 @@ function makeGraph(name) {
       if (name === "lattice" && points[a].reduce((d, x, i) => d + Math.abs(x - points[b][i]), 0) !== 1) continue;
       if (name === "bipartite") {
         if (a >= 64 || b < 64) continue;
-        const right = b - 64;
-        const row = Math.floor(a / 8), column = a % 8;
-        const rightRow = Math.floor(right / 8), rightColumn = right % 8;
-        if (rightRow < row || rightRow > row + 1 || rightColumn < column || rightColumn > column + 1) continue;
+        const offset = (b - 64 - a + 64) % 64;
+        if (offset !== 0 && offset !== 1 && offset !== 63) continue;
       }
       if (name === "dense" && random() > 0.12) continue;
       const weight = (random() < 0.5 ? -1 : 1) * (1 + Math.floor(random() * 3));

@@ -154,6 +154,7 @@ export function mount(host, lang) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "map-tier";
+    button.dataset.layer = String(i + 1).padStart(2, "0");
     button.style.setProperty("--row", i);
     button.append(document.createElement("span"));
     button.addEventListener("click", () => { selected = i; render(); });
@@ -162,7 +163,10 @@ export function mount(host, lang) {
   });
   function render() {
     buttons.forEach((button, i) => {
-      button.firstChild.textContent = layers[lang][i][0];
+      const name = layers[lang][i][0];
+      button.firstChild.textContent = name;
+      button.setAttribute("aria-label", `${name}${lang === "zh" ? "：查看该层" : ": view layer"}`);
+      button.title = name;
       button.setAttribute("aria-pressed", String(i === selected));
     });
     const [, tag, title, body, up, down] = layers[lang][selected];
