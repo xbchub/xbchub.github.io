@@ -19,15 +19,15 @@ const copy = {
   en: {
     compute: "Compute", storage: "Memory", current: "Current domain", charge: "Charge domain",
     serial: "Digital bit-serial", parallel: "Digital bit-parallel", cycle: "Cycle", single: "4 bits · 1 cycle", retention: "Charge decay", refresh: "Refresh",
-    operation: { serial: "AND → popcount → shift & add", parallel: "4-bit gating → adder tree", current: "Bitline current sum → ADC", charge: "Charge sharing → bitline voltage → ADC" },
-    behavior: { SRAM: "Feedback holds each bit while powered.", eDRAM: "Leakage reduces the sensing margin until the row is refreshed.", RRAM: "A conductive filament encodes 1 (low resistance), a gap 0 (high resistance). Both persist without power." },
+    operation: { serial: "Digital read / logic → popcount → shift & add", parallel: "4-bit read / logic → adder tree", current: "Input voltage × conductance → current sum → ADC", charge: "Precharge / discharge → charge sharing → bitline voltage → ADC" },
+    behavior: { SRAM: "Feedback holds each bit while powered.", eDRAM: "Leakage reduces the sensing margin until the row is refreshed.", RRAM: "Binary RRAM shown: a filament encodes 1 (low resistance) and a gap 0 (high resistance); both retain state without power. Current and charge accumulation still need input drivers, sense circuits, and ADCs." },
     input: "Input", count: "Popcount", sum: "Sum", output: "Output", accumulate: "Shift & add"
   },
   zh: {
     compute: "计算方式", storage: "存储介质", current: "电流域", charge: "电荷域",
     serial: "数字位串行", parallel: "数字位并行", cycle: "周期", single: "4 位 · 1 个周期", retention: "电荷衰减", refresh: "刷新",
-    operation: { serial: "按位与 → 计数 → 移位累加", parallel: "四位并行门控 → 加法树归约", current: "位线电流累加 → ADC", charge: "电荷共享 → 位线电压 → ADC" },
-    behavior: { SRAM: "供电期间，反馈电路保持各单元的存储状态。", eDRAM: "单元漏电使读出裕量逐渐减小，逐行刷新后恢复。", RRAM: "导电细丝连通时为低阻（1），断开时为高阻（0）。两种阻态都能断电保持。" },
+    operation: { serial: "数字读出 / 逻辑 → 计数 → 移位累加", parallel: "四位读出 / 逻辑 → 加法树归约", current: "输入电压 × 电导 → 电流求和 → ADC", charge: "预充 / 放电 → 电荷共享 → 位线电压 → ADC" },
+    behavior: { SRAM: "供电期间，反馈电路保持各单元的存储状态。", eDRAM: "单元漏电使读出裕量逐渐减小，逐行刷新后恢复。", RRAM: "这里示意二值 RRAM：导电细丝连通时为低阻（1），断开时为高阻（0）；两种阻态都能断电保持。电流域和电荷域仍需要输入驱动、读出电路和 ADC。" },
     input: "输入", count: "列计数", sum: "列求和", output: "输出", accumulate: "移位累加"
   }
 };
@@ -60,7 +60,8 @@ function diagram(width, height, mode, medium, cycle, labels) {
   const font = compact ? 13 : 16;
   const inputX = left * (compact ? .47 : .56);
   const label = (y, value) => text((left - 4) / 2, y, value, gray, compact ? 12 : 15, "cim-label");
-  let drawing = label(15, serial ? `x  →  b${cycle}` : `${labels.input} x`);
+  const inputLabel = serial ? `x  →  b${cycle}` : mode === "current" || mode === "charge" ? "V(x)" : `${labels.input} x`;
+  let drawing = label(15, inputLabel);
   drawing += `<g class="cim-array">`;
   drawing += box((left + right) / 2, (top + bottom) / 2, right - left, bottom - top, "#f7fafb", "#b6c9cd", 5);
   results.forEach((_, j) => {
@@ -264,7 +265,7 @@ export function mount(host, lang) {
   function updateStatus() {
     const t = copy[lang];
     status.textContent = { serial: `${t.cycle} ${cycle + 1}/${bits.length} · b${cycle}`, parallel: t.single,
-      current: "I = Σ Iᵢ", charge: "V = Σ Qᵢ / Σ Cᵢ" }[mode];
+      current: "Iⱼ = Σᵢ VᵢGᵢⱼ", charge: "Vout ∝ Σᵢ Qᵢ" }[mode];
   }
 
   function render() {
