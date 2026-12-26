@@ -7,15 +7,15 @@ const endStep = 240;
 
 const labels = {
   en: {
-    title: "Spin network", mode: "Topology", dense: "Dense", lattice: "Lattice", bipartite: "Bipartite",
-    graph: "3D spin network, lowest-energy configuration observed", spins: "spins", edges: "couplings",
+    title: "Topology network", mode: "Topology", dense: "Dense", lattice: "Lattice", bipartite: "Bipartite",
+    graph: "3D topology network, lowest-energy configuration observed", spins: "spins", edges: "couplings",
     best: "Best so far", parallel: "Parallel tempering", swaps: "Exchanges", step: "Step",
     trail: "Replica exchanges across temperature levels", plot: "Energy at high and low temperature and lowest energy seen at any temperature",
     hot: "Hot", cold: "Cold", energy: "Energy"
   },
   zh: {
-    title: "自旋网络", mode: "拓扑", dense: "稠密", lattice: "晶格", bipartite: "二分图",
-    graph: "三维自旋网络，本轮已找到的最低能量构型", spins: "个自旋", edges: "条耦合边",
+    title: "拓扑网络", mode: "拓扑", dense: "稠密", lattice: "晶格", bipartite: "二分图",
+    graph: "三维拓扑网络，本轮已找到的最低能量构型", spins: "个自旋", edges: "条耦合边",
     best: "本轮最低", parallel: "并行回火", swaps: "交换次数", step: "步数",
     trail: "不同温度之间的副本交换轨迹", plot: "高温、低温与所有温度下本轮已找到的最低能量",
     hot: "高温", cold: "低温", energy: "能量"
