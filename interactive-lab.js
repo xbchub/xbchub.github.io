@@ -20,6 +20,16 @@ function preloadModule(url) {
   if (new URL(url, location.href).origin !== location.origin) link.crossOrigin = "anonymous";
   document.head.append(link);
 }
+function preloadAll() {
+  const connection = navigator.connection;
+  if (connection?.saveData || ["slow-2g", "2g"].includes(connection?.effectiveType)) return;
+  for (const url of [...Object.values(modules), threeUrl]) preloadModule(url);
+}
+function schedulePreload() {
+  const start = () => preloadAll();
+  if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 1800 });
+  else setTimeout(start, 1200);
+}
 let selected = "stack";
 let language = document.documentElement.lang.startsWith("zh") ? "zh" : "en";
 let visible = false;
@@ -99,12 +109,13 @@ new IntersectionObserver(([entry], observer) => {
 new IntersectionObserver(([entry], observer) => {
   if (!entry.isIntersecting) return;
   observer.disconnect();
-  for (const url of [...Object.values(modules), threeUrl]) preloadModule(url);
+  preloadAll();
 }, {rootMargin: "2800px"}).observe(root);
 new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   sync();
 }).observe(root);
+window.addEventListener("load", schedulePreload, { once: true });
 document.addEventListener("scrollend", () => {
   if (motion.matches) return;
   const margin = parseFloat(getComputedStyle(root).scrollMarginTop);
