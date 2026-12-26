@@ -1,0 +1,83 @@
+.design-scene {
+  --design-teal: #087e82;
+  --design-orange: #c05828;
+  --design-blue: #3265ad;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: auto;
+  background: white;
+  color: var(--ink);
+  fill: var(--ink);
+  font: 16px var(--mono);
+  letter-spacing: 0;
+}
+
+.design-scene[data-mode="desktop"] { height: var(--scene-h); }
+.design-scene[data-mode="tablet"] { max-width: 690px; }
+.design-scene[data-mode="mobile"] { max-width: 346px; }
+.design-scene:is([data-mode="mobile"], [data-mode="compact"]) .design-papers text { font-size: 13px; }
+.design-scene path { stroke-linejoin: round; }
+.design-scene :where(path:not([fill])) { fill: none; }
+.design-scene .design-label { font: 750 19px var(--sans); }
+.design-scene .design-muted { fill: var(--muted); }
+.design-scene .design-teal { color: var(--design-teal); }
+.design-scene .design-orange { color: var(--design-orange); }
+.design-scene .design-blue { color: var(--design-blue); }
+.design-sheet .design-label { fill: currentColor; font-size: 17px; }
+.design-scene .design-library .design-label { font-size: 15px; fill: var(--design-blue); }
+.design-library { font-size: 15px; }
+.design-frontier { font: 600 14px var(--sans); fill: var(--muted); }
+.design-sheet .design-scan { stroke: currentColor; stroke-width: 3; opacity: 0; }
+
+.design-net { fill: white; }
+.design-net circle { stroke: var(--design-teal); stroke-width: 1.6; }
+.design-links { stroke: #a7bdbc; stroke-width: 1.3; }
+.design-line { stroke: currentColor; stroke-width: 1.9; opacity: .72; }
+.design-signal {
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-dasharray: 23 140;
+  stroke-dashoffset: 23;
+}
+.design-arrow .design-line { opacity: .55; }
+.design-choices .design-label { fill: var(--design-teal); }
+.design-blocks { font: 650 14px var(--sans); fill: #475b63; }
+.design-option-a { opacity: 0; }
+.design-rtl > g { font-size: 15px; }
+.design-highlight { fill: #c9ece6; opacity: 0; }
+.design-rtl tspan { fill: var(--design-blue); }
+.design-scene .design-fault { color: var(--accent); fill: currentColor; opacity: 0; }
+.design-scene .design-fix { color: var(--design-teal); fill: currentColor; }
+.design-scope [data-label="match"], .design-scope [data-label="mismatch"] { font: 650 16px var(--sans); }
+.design-gate path:last-child { fill: #ebf6f4; stroke: var(--design-teal); stroke-width: 2; }
+.design-xor path, .design-xor path:last-child { stroke: var(--design-blue); stroke-width: 2; }
+.design-xor path:last-child { fill: #edf3fb; }
+.design-or path:last-child { stroke: var(--design-orange); fill: #fcf1eb; }
+.design-gates circle { fill: #37565d; }
+.design-gates .design-cout { fill: var(--design-orange); font-weight: 600; }
+.design-scope .design-cursor { stroke: var(--design-orange); stroke-width: 1.6; }
+.design-carry { stroke: var(--design-orange); stroke-width: 4; stroke-dasharray: 100; }
+.design-probe { opacity: 0; stroke: var(--design-orange); stroke-width: 3; }
+.design-tools { font: 16px var(--mono); }
+.design-file-arrow { fill: var(--design-teal); font-weight: 600; }
+.design-report { font-size: 15px; fill: #48595d; }
+.design-report > tspan:first-child { fill: var(--design-blue); }
+.design-ppa { font: 650 14px var(--sans); }
+.design-scene[data-mode="compact"] .design-tools { font-size: 15px; }
+.design-scene[data-mode="compact"] .design-report { font-size: 14px; }
+.design-feedback {
+  font: 650 17px var(--sans);
+  fill: var(--muted);
+  stroke: white;
+  stroke-width: 11px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 851px) and (max-width: 1072px) {
+  .design-scene { font-size: 17px; }
+  .design-scene .design-label { font-size: 20px; }
+  .design-sheet .design-label { font-size: 18px; }
+  .design-feedback { font-size: 18px; }
+}

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="vQKdEDIY_vLEuFi-mOKdjjLYFIgrrdbA-C6UCK9Ft44" />
+  <title>Bocheng Xu | Peking University</title>
+  <meta name="description" content="Bocheng Xu (许柏城) is a Ph.D. candidate at Peking University researching AI chip architecture, compute-in-memory circuits, 3D-stacked memory, and AI-assisted chip design.">
+  <meta property="og:site_name" content="Bocheng Xu">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bocheng Xu | Peking University">
+  <meta property="og:description" content="Research, publications, and interactive demonstrations in AI chip architecture, compute-in-memory, 3D-stacked memory, and AI-assisted chip design.">
+  <meta property="og:url" content="https://xbchub.github.io/">
+  <link rel="canonical" href="https://xbchub.github.io/">
+  <link rel="icon" type="image/webp" href="assets/profile.webp">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Bocheng Xu",
+    "alternateName": ["Bocheng Xu Homepage", "许柏城"],
+    "url": "https://xbchub.github.io/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "url": "https://xbchub.github.io/",
+    "name": "Bocheng Xu Homepage",
+    "mainEntity": {
+      "@type": "Person",
+      "@id": "https://xbchub.github.io/#bocheng-xu",
+      "name": "Bocheng Xu",
+      "alternateName": "许柏城",
+      "url": "https://xbchub.github.io/",
+      "image": "https://xbchub.github.io/assets/profile.webp",
+      "jobTitle": "Ph.D. candidate in Integrated Circuit Science and Engineering",
+      "affiliation": { "@type": "CollegeOrUniversity", "name": "Peking University" },
+      "sameAs": ["https://github.com/xbchub", "https://orcid.org/0009-0007-6539-7896", "https://scholar.google.com/citations?user=zjhemd4AAAAJ"]
+    }
+  }
+  </script>
+  <script>
+    if (location.hash === "#interactive-lab") {
+      const link = document.createElement("link");
+      link.rel = "modulepreload";
+      link.href = "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
+      link.crossOrigin = "anonymous";
+      document.head.append(link);
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261226-4">
+  <link rel="stylesheet" href="interactive-lab.css?v=20261226-2">
+  <link rel="stylesheet" href="lab-cim.css?v=20261226-5">
+  <link rel="stylesheet" href="lab-design.css?v=20261226-10">
+  <link rel="stylesheet" href="lab-solver.css?v=20261226-4">
+  <link rel="stylesheet" href="lab-map.css?v=20261226-4">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Bocheng Xu homepage"><strong>Bocheng Xu</strong><span>许柏城</span></a>
+      <nav class="nav" id="siteNav" aria-label="Primary navigation">
+        <a href="#about" data-i18n="nav.about">About</a>
+        <a href="#research" data-i18n="nav.research">Research</a>
+        <a href="#experience" data-i18n="nav.experience">Experience</a>
+        <a href="#publications" data-i18n="nav.publications">Publications</a>
+        <a href="#honors" data-i18n="nav.honors">Honors</a>
+        <a href="#contact" data-i18n="nav.contact">Contact</a>
+        <a href="#interactive-lab" data-i18n="nav.lab">Easter Egg</a>
+      </nav>
+      <div class="header-tools">
+        <div class="language-switch" aria-label="Language">
+          <button type="button" data-set-lang="zh">中</button><span>/</span><button type="button" data-set-lang="en">EN</button>
+        </div>
+        <button class="menu-toggle" type="button" id="menuToggle" aria-label="Open navigation" aria-controls="siteNav" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="page-shell">
+    <aside class="profile-sidebar">
+      <img class="profile-photo" src="assets/profile.webp" alt="Bocheng Xu">
+      <h1 data-i18n="profile.name">Bocheng Xu</h1>
+      <p class="profile-en" data-i18n="profile.native">许柏城</p>
+      <p class="profile-role" data-i18n="profile.role">School of Integrated Circuits<br>Ph.D. candidate · Class of 2027</p>
+      <p class="profile-location" data-i18n="profile.location">Beijing, China</p>
+      <div class="profile-links">
+        <a href="mailto:xu.bocheng@stu.pku.edu.cn"><span class="link-icon">@</span>xu.bocheng@stu.pku.edu.cn</a>
+        <a href="https://orcid.org/0009-0007-6539-7896" target="_blank" rel="noreferrer"><span class="link-icon">iD</span>ORCID</a>
+        <a href="https://scholar.google.com/citations?view_op=list_works&amp;hl=zh-CN&amp;user=zjhemd4AAAAJ" target="_blank" rel="noreferrer"><span class="link-icon">GS</span>Google Scholar</a>
+        <a href="https://github.com/xbchub" target="_blank" rel="noreferrer"><span class="link-icon">GH</span>GitHub</a>
+        <a class="pending-link" href="#" aria-disabled="true" title="Resume pending"><span class="link-icon">CV</span><span data-i18n="links.resume">Resume <small>(pending)</small></span></a>
+      </div>
+      <div class="profile-topics">
+        <p class="minor-label" data-i18n="profile.topicsLabel">Research focus</p>
+        <span>AI Chip Architecture</span>
+        <span>3D-Stacked Near-Memory Arch.</span>
+        <span>Mixed-Signal CIM Circuits</span>
+        <span>AI-Assisted Chip Design</span>
+      </div>
+    </aside>
+
+    <div class="content-column">
+      <section class="intro section-block" id="about">
+        <div class="section-kicker">01 · <span data-i18n="sections.about">ABOUT</span></div>
+        <h2 data-i18n="about.title">Efficient computing chip design</h2>
+        <p class="intro-lede" data-i18n="about.lede">My research connects data movement, memory organization, and circuit implementation across <span class="term">AI chip architecture</span>, <span class="term">3D-stacked near-memory architecture</span>, <span class="term">mixed-signal CIM circuits</span>, and <span class="term">AI-assisted chip design</span>.</p>
+        <div class="intro-copy">
+          <p data-i18n="about.body1">I am a Ph.D. candidate in Integrated Circuit Science and Engineering at Peking University, advised by <strong><a class="advisor-link" href="https://www.paicore.cn/" target="_blank" rel="noreferrer">Prof. Yuan Wang</a> and Prof. Xiaochen Bo</strong>. I collaborate with <strong><a class="advisor-link" href="https://tangresearch.com/" target="_blank" rel="noreferrer">Prof. Xiyuan Tang</a></strong> on integrated circuit research. I also work with the <strong>Architecture Group at Alibaba DAMO Academy</strong>. During my Ph.D., I have gained hands-on experience in algorithm mapping, dataflow and architecture design, digital and analog circuit implementation, tape-out, and silicon testing.</p>
+          <p data-i18n="about.body2">My research covers <strong>AI chip architecture</strong>, <strong>3D-stacked near-memory architecture</strong>, <strong>mixed-signal CIM circuits</strong>, and <strong>AI-assisted chip design</strong>. I study how application structure, memory hierarchy, dataflow, and circuit choices shape the performance, energy, and area of real chips.</p>
+          <p data-i18n="about.body3">My work on neural network inference and combinatorial optimization includes workload modeling and dataflow mapping. I also study 3D DRAM memory systems and have worked on SRAM-CIM, eDRAM-CIM, and low-voltage mixed-signal computing circuits. I use post-silicon measurements to evaluate design choices. I am also building an AI agent platform for RTL design to explore how simulation, synthesis, and static timing analysis can guide power, performance, and area (PPA) optimization.</p>
+        </div>
+        <div class="quick-facts" aria-label="Profile overview">
+          <div><strong>ALGORITHM → SILICON</strong><span data-i18n="facts.pipeline">Algorithm mapping · architecture · dataflow · digital / analog front-end and back-end · tape-out · testing</span></div>
+          <div><strong>04 · 03 · 13+</strong><span data-i18n="facts.metrics">First-author papers&nbsp;· first-author submissions&nbsp;· total papers</span></div>
+          <div><strong>6+ · 22/28 nm</strong><span data-i18n="facts.silicon">Tape-outs led</span></div>
+          <div><strong>JSSC&nbsp;· CICC&nbsp;· DAC&nbsp;· ISCAS</strong><span data-i18n="facts.venues">Selected publication venues</span></div>
+        </div>
+        <div class="keyword-strip" aria-label="Profile keywords">
+          <span>AI Chip Architecture</span><span>3D-Stacked Near-Memory Arch.</span><span>Mixed-Signal CIM Circuits</span><span>AI-Assisted Chip Design</span>
+        </div>
+      </section>
+
+      <section class="section-block" id="research">
+        <div class="section-kicker">02 · <span data-i18n="sections.research">RESEARCH</span></div>
+        <div class="section-title-row"><h2 data-i18n="research.title">Research</h2><p data-i18n="research.summary">Using chips as the medium to connect computation, memory, and design automation.</p></div>
+        <div class="research-list">
+          <article class="research-row"><span class="row-index">01</span><div><h3 data-i18n="research.one.title">AI chip architecture</h3><p data-i18n="research.one.body">Heterogeneous compute, memory hierarchy, and dataflow mapping for efficient AI inference, balancing bandwidth, capacity, and PPA.</p></div><span class="row-tags">NPU · Dataflow · PPA</span></article>
+          <article class="research-row"><span class="row-index">02</span><div><h3 data-i18n="research.two.title">3D-stacked near-memory architecture</h3><p data-i18n="research.two.body">3D-DRAM and near-memory systems that place high-bandwidth weight access beside compute, with design-space exploration across capacity and thermal limits.</p></div><span class="row-tags">3D-DRAM · NMP · DSE</span></article>
+          <article class="research-row"><span class="row-index">03</span><div><h3 data-i18n="research.four.title">Mixed-signal CIM circuits</h3><p data-i18n="research.four.body">SRAM-CIM, eDRAM-CIM, and low-voltage time-domain circuits, connecting dataflow, density, energy efficiency, and silicon validation.</p></div><span class="row-tags">SRAM · eDRAM · CIM</span></article>
+          <article class="research-row"><span class="row-index">04</span><div><h3 data-i18n="research.three.title">AI-assisted chip design</h3><p data-i18n="research.three.body">AI for Chip Design across algorithm mapping, architecture, RTL, digital and analog front-end / back-end implementation, verification, PPA optimization, and silicon test.</p></div><span class="row-tags">AI for Chip · RTL · Silicon</span></article>
+        </div>
+      </section>
+
+      <section class="section-block" id="experience">
+        <div class="section-kicker">03 · <span data-i18n="sections.experience">EXPERIENCE</span></div>
+        <div class="section-title-row"><h2 data-i18n="experience.title">Experience</h2><p data-i18n="experience.summary">Education and research experience in reverse chronological order.</p></div>
+        <div class="timeline">
+          <div class="timeline-row"><time>2026.01 — <span data-i18n="common.present">present</span></time><div><h3 data-i18n="experience.alibaba.title">Alibaba · DAMO Academy · Computing Technology Group · Architecture</h3><p data-i18n="experience.alibaba.body">Researching 3D-DRAM memory systems, building an Agent platform for the RTL design–simulation–synthesis–STA–optimization loop, and working on circuit-module PPA optimization.</p></div></div>
+          <div class="timeline-row"><time>2022.09 — 2027.07</time><div><h3 data-i18n="experience.pku.title">Peking University · School of Integrated Circuits</h3><p data-i18n="experience.pku.body">Ph.D. candidate in Integrated Circuit Science and Engineering, advised by Prof. Yuan Wang and Prof. Xiaochen Bo. I also collaborate with Prof. Xiyuan Tang. My research covers efficient AI and optimization chips, CIM circuits, and 3D-stacked architectures.</p></div></div>
+          <div class="timeline-row"><time>2018.09 — 2022.06</time><div><h3 data-i18n="experience.scut.title">South China University of Technology · School of Electronic and Information Engineering</h3><p data-i18n="experience.scut.body">B.Eng. in Information Engineering; top 3% of the major.</p></div></div>
+        </div>
+      </section>
+
+      <section class="section-block" id="publications">
+        <div class="section-kicker">04 · <span data-i18n="sections.publications">PUBLICATIONS</span></div>
+        <div class="section-title-row">
+          <h2 data-i18n="publications.title">Publications</h2>
+          <p><sup>M</sup> <span data-i18n="publications.mentors">Mentors and faculty collaborators</span></p>
+          <p class="submission-note" data-i18n="publications.submissions"><strong>Under review:</strong> 3 first-author manuscripts (2 at DAC, 1 at JSSC).</p>
+        </div>
+        <div class="publication-list">
+          <article class="publication-row"><time>2027<small>ISCAS</small></time><div><h3>A 1,024 Potts Spin Processing Array with Mixed-Precision Weights and Rejection-Aware Candidate Table</h3><p class="publication-authors"><strong>Bocheng Xu</strong>, <span>Xiangrui Wang</span>, <span>Zihan Wu</span>, <span>Jiahao Song</span>, <span>Xiaochen Bo<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE International Symposium on Circuits and Systems (ISCAS) · 2027</span></p></div></article>
+          <article class="publication-row"><time>2026<small>CICC</small></time><div><h3>A 28-nm CIM-Based Annealing Processor with One-Shot Weight Access, Dynamic Batching, and Bubble-Less Pipeline for Large-Scale Path Planning Problems</h3><p class="publication-authors"><strong>Bocheng Xu</strong>, <span>Jinhao Ruan</span>, <span>Jiahao Song</span>, <span>Haikang Diao</span>, <span>Zihan Wu</span>, <span>Haoyang Luo</span>, <span>Xiyuan Tang<sup>M</sup></span>, <span>Xiaochen Bo<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE Custom Integrated Circuits Conference (CICC) · 2026</span><a href="https://ieeexplore.ieee.org/document/11509485/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2026<small>ISCAS</small></time><div><h3>An Edge-Pursuit Ising Machine with Programmable Local Fields and Adaptive Annealing</h3><p class="publication-authors"><strong>Bocheng Xu</strong>, <span>Jiahao Song</span>, <span>Zihan Wu</span>, <span>Xiyuan Tang<sup>M</sup></span>, <span>Xiaochen Bo<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE International Symposium on Circuits and Systems (ISCAS) · 2026</span><a href="https://ieeexplore.ieee.org/document/11562838/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2026<small>TCAS AI</small></time><div><h3>AdapCIM: A 28nm 73TOPS/W Adaptive Stationary Digital CIM Accelerator with Inter-Column/Row Sharing and Kernel-Wise Sparsity</h3><p class="publication-authors"><span>Haikang Diao</span>, <strong>Bocheng Xu</strong>, <span>Haoyang Luo</span>, <span>Youming Yang</span>, <span>Jiahao Song</span>, <span>Zihan Wu</span>, <span>Yaoyu Tao<sup>M</sup></span>, <span>Meiyin Yang<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span>, <span>Xiyuan Tang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE Transactions on Circuits and Systems for Artificial Intelligence · 2026</span><a href="https://ieeexplore.ieee.org/document/11520194/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2026<small>JSSC</small></time><div><h3>A 1131-kb/mm² 14.0-to-53.3-TOPS/W 8-bit Analog-Assisted Digital Compute-in-Memory With Hybrid Local-Refresh eDRAM for Attention Computing</h3><p class="publication-authors"><span>Jiahao Song</span>, <span>Xiyuan Tang<sup>M</sup></span>, <strong>Bocheng Xu</strong>, <span>Haikang Diao</span>, <span>Haoyang Luo</span>, <span>Zihan Wu</span>, <span>Yuan Wang<sup>M</sup></span>, <span>Runsheng Wang<sup>M</sup></span>, <span>Ru Huang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE Journal of Solid-State Circuits · 2026</span><a href="https://ieeexplore.ieee.org/document/11066230/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2026<small>JSSC</small></time><div><h3>SKADI: A 28-nm Complete K-SAT Solver Featuring Bidirectional In-Memory Deduction and Incremental Updating</h3><p class="publication-authors"><span>Zihan Wu</span>, <span>Xiyuan Tang<sup>M</sup></span>, <span>Tao Zhang</span>, <span>Lishan Lin</span>, <span>Haoyang Luo</span>, <strong>Bocheng Xu</strong>, <span>Zhongyi Wu</span>, <span>Jiahao Song</span>, <span>Yitao Liang<sup>M</sup></span>, <span>Xiaochen Bo<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE Journal of Solid-State Circuits · 2026</span><a href="https://ieeexplore.ieee.org/document/11132087/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2026<small>ISSCC</small></time><div><h3>A 28nm Mode-Reconfigurable CAM-CIM Hybrid Complete 3-SAT Solver Supporting Conflict-Driven Clause Learning with 100% Solvability</h3><p class="publication-authors"><span>Zihan Wu</span>, <span>Xiyuan Tang<sup>M</sup></span>, <span>Lishan Lin</span>, <span>Youming Yang</span>, <span>Haoyang Luo</span>, <strong>Bocheng Xu</strong>, <span>Yitao Liang<sup>M</sup></span>, <span>Xiaochen Bo<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE International Solid-State Circuits Conference (ISSCC) · 2026</span><a href="https://ieeexplore.ieee.org/document/11409109/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2025<small>JSSC</small></time><div><h3>A 0.2-V Edge-Pursuit Continuous-Time Ising Machine Using Ring-Oscillator Collapse and Delay-Enabled Positive Feedback</h3><p class="publication-authors"><strong>Bocheng Xu</strong>, <span>Jiahao Song</span>, <span>Xiyuan Tang<sup>M</sup></span>, <span>Haoyang Luo</span>, <span>Zihan Wu</span>, <span>Runsheng Wang<sup>M</sup></span>, <span>Xiaochen Bo<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE Journal of Solid-State Circuits · 2025</span><a href="https://ieeexplore.ieee.org/document/11223231/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2025<small>ICCAD</small></time><div><h3>Adder-DCIM: A Parallel Bit-Flexible Digital CIM Accelerator Joint Model Compression Framework for AdderNet Inference</h3><p class="publication-authors"><span>Haikang Diao</span>, <span>Chuyue Tang</span>, <strong>Bocheng Xu</strong>, <span>Haoyang Luo</span>, <span>Meng Li<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span>, <span>Xiyuan Tang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE/ACM International Conference on Computer-Aided Design (ICCAD) · 2025</span><a href="https://ieeexplore.ieee.org/document/11240916/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2025<small>JSSC</small></time><div><h3>A Computing-in-Memory Engine Supporting One-Shot Floating-Point NN Inference and On-Device Fine-Tuning for Edge AI</h3><p class="publication-authors"><span>Haikang Diao</span>, <span>Haoyang Luo</span>, <span>Jiahao Song</span>, <strong>Bocheng Xu</strong>, <span>Runsheng Wang<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span>, <span>Xiyuan Tang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE Journal of Solid-State Circuits · 2025</span><a href="https://ieeexplore.ieee.org/document/10829928/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2025<small>JSSC</small></time><div><h3>A Variation-Tolerant Continuous-Time Ising Machine With eDRAM-Based Spin Interaction and Leaked Negative Feedback Annealing</h3><p class="publication-authors"><span>Zihan Wu</span>, <span>Jiahao Song</span>, <span>Xiyuan Tang<sup>M</sup></span>, <strong>Bocheng Xu</strong>, <span>Haoyang Luo</span>, <span>Youming Yang</span>, <span>Runsheng Wang<sup>M</sup></span>, <span>Xiaochen Bo<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE Journal of Solid-State Circuits · 2025</span><a href="https://ieeexplore.ieee.org/document/10697963/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2025<small>ISSCC</small></time><div><h3>37.5 SKADI: A 28nm Complete K-SAT Solver Featuring Dual-Path SRAM-Based Macro and Incremental Update with 100% Solvability</h3><p class="publication-authors"><span>Zihan Wu</span>, <span>Xiyuan Tang<sup>M</sup></span>, <span>Tao Zhang</span>, <span>Lishan Lin</span>, <span>Haoyang Luo</span>, <strong>Bocheng Xu</strong>, <span>Zhongyi Wu</span>, <span>Jiahao Song</span>, <span>Yitao Liang<sup>M</sup></span>, <span>Xiaochen Bo<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE International Solid-State Circuits Conference (ISSCC) · 2025</span><a href="https://ieeexplore.ieee.org/document/10904686/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2024<small>ISSCC</small></time><div><h3>30.5 A Variation-Tolerant In-eDRAM Continuous-Time Ising Machine Featuring 15-Level Coefficients and Leaked Negative-Feedback Annealing</h3><p class="publication-authors"><span>Jiahao Song</span>, <span>Zihan Wu</span>, <span>Xiyuan Tang<sup>M</sup></span>, <strong>Bocheng Xu</strong>, <span>Haoyang Luo</span>, <span>Youming Yang</span>, <span>Yuan Wang<sup>M</sup></span>, <span>Runsheng Wang<sup>M</sup></span>, <span>Ru Huang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE International Solid-State Circuits Conference (ISSCC) · 2024</span><a href="https://ieeexplore.ieee.org/document/10454272/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+          <article class="publication-row"><time>2024<small>CICC</small></time><div><h3>A 28nm 128TFLOPS/W Computing-In-Memory Engine Supporting One-Shot Floating-Point NN Inference and On-Device Fine-Tuning for Edge AI</h3><p class="publication-authors"><span>Haikang Diao</span>, <span>Haoyang Luo</span>, <span>Jiahao Song</span>, <strong>Bocheng Xu</strong>, <span>Runsheng Wang<sup>M</sup></span>, <span>Yuan Wang<sup>M</sup></span>, <span>Xiyuan Tang<sup>M</sup></span></p><p class="publication-meta"><span>IEEE Custom Integrated Circuits Conference (CICC) · 2024</span><a href="https://ieeexplore.ieee.org/document/10528985/" target="_blank" rel="noreferrer" aria-label="Open paper on IEEE Xplore">Paper ↗</a></p></div></article>
+        </div>
+      </section>
+
+      <section class="section-block" id="honors">
+        <div class="section-kicker">05 · <span data-i18n="sections.honors">HONORS</span></div>
+        <h2 data-i18n="honors.title">Honors</h2>
+        <ul class="honor-list">
+          <li><time>2026</time><span data-i18n="honors.one">Zhuoshengwei Enterprise Scholarship (top 3%)</span></li>
+          <li><time>2026</time><span data-i18n="honors.two">Peking University–Huatai Securities Technology Scholarship (top 6%)</span></li>
+          <li><time>2022</time><span data-i18n="honors.five">Shenzhen Institute of Artificial Intelligence and Robotics · Outstanding Summer Camp Participant</span></li>
+          <li><time>2021</time><span data-i18n="honors.ten">Mingwei First-Class Scholarship (top 1%)</span></li>
+          <li><time>2021</time><span data-i18n="honors.four">National Energy-Saving and Emission-Reduction Competition · First Prize (2/7)</span></li>
+          <li><time>2020</time><span data-i18n="honors.three">National Scholarship</span></li>
+          <li><time>2020</time><span data-i18n="honors.six">National Mathematical Contest in Modeling · Second Prize</span></li>
+          <li><time>2020</time><span data-i18n="honors.seven">Guangdong Undergraduate Electronic Design Contest · Second Prize</span></li>
+          <li><time>2020</time><span data-i18n="honors.eight">South China University of Technology · University-Level First-Class Scholarship</span></li>
+          <li><time>2020</time><span data-i18n="honors.nine">South China University of Technology · Campus Top Ten Class Collective Leader</span></li>
+        </ul>
+      </section>
+
+        <section class="contact-block" id="contact">
+          <div><div class="section-kicker">06 · <span data-i18n="sections.contact">CONTACT</span></div><h2 data-i18n="contact.title">Get in touch</h2><p data-i18n="contact.body">For conversations on AI chip architecture, 3D-stacked near-memory architecture, mixed-signal CIM circuits, and AI-assisted chip design, please get in touch.</p></div>
+          <div class="contact-links"><a href="mailto:xu.bocheng@stu.pku.edu.cn">xu.bocheng@stu.pku.edu.cn ↗</a><a href="https://orcid.org/0009-0007-6539-7896" target="_blank" rel="noreferrer">ORCID ↗</a></div>
+        </section>
+      </div>
+    </div>
+    <footer class="site-footer"><span>© 2026 Bocheng Xu</span><span data-i18n="footer.note">AI chip architecture · 3D-stacked near-memory architecture · mixed-signal CIM circuits · AI-assisted chip design</span></footer>
+    <section class="interactive-lab" id="interactive-lab" aria-labelledby="lab-title">
+      <div class="lab-inner">
+        <div class="lab-topline">
+          <div>
+            <div class="section-kicker">07 · Interactive Lab</div>
+            <h2 id="lab-title" data-i18n="lab.title">Research in motion</h2>
+          </div>
+          <button type="button" class="lab-playback" aria-label="Pause animation" title="Pause animation" disabled>
+            <!-- Lucide play and pause, ISC license -->
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <g class="lab-pause"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></g>
+              <polygon class="lab-play" points="6 3 20 12 6 21 6 3"/>
+            </svg>
+          </button>
+        </div>
+        <div class="lab-tabs" role="tablist" aria-labelledby="lab-title">
+          <button type="button" role="tab" id="tab-stack" data-lab="stack" aria-selected="true" aria-controls="lab-stack"><span>01</span><strong data-i18n="lab.stack">3D memory</strong></button>
+          <button type="button" role="tab" id="tab-cim" data-lab="cim" aria-selected="false" tabindex="-1" aria-controls="lab-cim"><span>02</span><strong data-i18n="lab.cim">CIM</strong></button>
+          <button type="button" role="tab" id="tab-design" data-lab="design" aria-selected="false" tabindex="-1" aria-controls="lab-design"><span>03</span><strong data-i18n="lab.design">AI for design</strong></button>
+          <button type="button" role="tab" id="tab-solver" data-lab="solver" aria-selected="false" tabindex="-1" aria-controls="lab-solver"><span>04</span><strong data-i18n="lab.solver">Optimization</strong></button>
+          <button type="button" role="tab" id="tab-map" data-lab="map" aria-selected="false" tabindex="-1" aria-controls="lab-map"><span>05</span><strong data-i18n="lab.map">Research map</strong></button>
+        </div>
+        <section id="lab-stack" role="tabpanel" aria-labelledby="tab-stack"><h3 data-i18n="lab.stackTitle">3D-stacked memory for LLM inference</h3><div class="lab-scene"></div></section>
+        <section id="lab-cim" role="tabpanel" aria-labelledby="tab-cim" hidden><h3 data-i18n="lab.cimTitle">Compute-in-memory circuits</h3><div class="lab-scene"></div></section>
+        <section id="lab-design" role="tabpanel" aria-labelledby="tab-design" hidden><h3 data-i18n="lab.designTitle">AI-assisted chip design</h3><div class="lab-scene"></div></section>
+        <section id="lab-solver" role="tabpanel" aria-labelledby="tab-solver" hidden><h3 data-i18n="lab.solverTitle">Optimization</h3><div class="lab-scene"></div></section>
+        <section id="lab-map" role="tabpanel" aria-labelledby="tab-map" hidden><h3 data-i18n="lab.mapTitle">From algorithms to silicon</h3><div class="lab-scene"></div></section>
+      </div>
+    </section>
+  </main>
+  <script src="script.js?v=20261226-7"></script>
+  <script type="module" src="interactive-lab.js?v=20261226-10"></script>
+</body>
+</html>
