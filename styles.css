@@ -101,6 +101,9 @@ button { color: inherit; font: inherit; }
 .timeline-row time, .publication-row time, .honor-list time { color: var(--accent); font: calc(12px + var(--font-step)) var(--mono); }
 .timeline-row h3 { margin-bottom: 6px; }
 
+#publications .section-title-row { row-gap: 0; margin-bottom: 18px; }
+#publications .submission-note { grid-column: 1 / -1; margin-top: 12px; text-wrap: pretty; }
+.submission-note strong { color: var(--accent-dark); }
 .publication-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; padding: 23px 0 24px; border-bottom: 1px solid var(--line); }
 .publication-row time { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: calc(14px + var(--font-step)); line-height: 1.2; }
 .publication-row time small { display: inline-block; padding: 4px 7px; border-radius: 2px; background: var(--panel); color: #15527d; font: 600 calc(12px + var(--font-step))/1.2 var(--sans); }
