@@ -1,19 +1,15 @@
 const labels = {
-  brief: [
-    "Transformer query projection: fit INT8 inputs and weights in 2 KiB of SRAM. Reuse the weights across 16 tokens to deliver 16 outputs every 64 cycles.",
-    "为 Transformer 的 Q 投影设计 NPU 计算单元：用 2 KiB 片上 SRAM 存放 INT8 输入和权重，16 个 token 复用同一组权重，每 64 拍输出 16 个结果。"
-  ],
   description: [
-    "AI maps a 16 by 64 input and 64 by 16 weights onto 16 INT8 MAC lanes with 24-bit accumulators and 2 KiB of local SRAM. Example targets: 2 ns clock, 1 pJ per MAC and 0.1 mm². The netlist, waveforms and layout isolate the carry from bit 7 to bit 8 of one accumulator for timing review.",
-    "AI 将 16×64 的输入与 64×16 的权重矩阵映射到 16 路 INT8 乘累加单元，每路使用 24 位累加器，共用 2 KiB 片上 SRAM。示例目标为时钟周期 2 ns、每次乘累加能耗 1 pJ、面积 0.1 mm²。工程师沿网表、仿真波形和版图复核一路累加器从第 7 位到第 8 位的进位时序。"
+    "AI-assisted design loop. Dataflow, timing constraints and standard cells guide the choice of pipeline stages. A simulation mismatch prompts an RTL fix to align the operands. Synthesis and physical layout feed timing, power and area trade-offs back to the engineer.",
+    "AI 辅助芯片设计示意。根据数据流、时序约束和标准单元库比较两种流水线方案。仿真发现操作数错拍，反馈给 AI 修正 RTL 后重新验证。综合和布局布线后，工程师复核时序、功耗与面积，调整架构选择。"
   ],
-  workload: ["GEMM", "矩阵乘"], tile: ["NPU tile", "NPU 单元"], budget: ["Targets", "预算"],
-  library: ["Cell library", "工艺库"], dataflow: ["Dataflow", "数据流"],
-  proposal: ["AI-proposed RTL", "AI 候选 RTL"], target: ["One of 16 INT8 MAC lanes", "16 路 INT8 乘累加中的一路"],
-  analysis: ["RTL structure analysis", "RTL 结构分析"], gates: ["Gate netlist", "门级网表"],
-  slice: ["Carry out of acc[7:0]", "累加器低 8 位的进位"],
-  simulation: ["Simulation", "波形仿真"], layout: ["Physical layout", "布局布线"],
-  via: ["Via", "过孔"], review: ["Engineer reviews carry timing", "工程师复核进位路径时序"]
+  graph: ["Dataflow", "数据流图"], timing: ["Timing", "时序约束"], cells: ["Cells", "单元库"],
+  area: ["Area", "面积"], delay: ["Delay", "延迟"],
+  choices: ["AI architecture search", "AI 辅助架构探索"], rtl: ["RTL generation", "RTL 生成"],
+  gates: ["Gate netlist", "门级网表"], bit: ["Bit 7", "第 7 位"], simulation: ["Verification", "功能验证"],
+  mismatch: ["Mismatch", "不匹配"], match: ["Match", "匹配"],
+  layout: ["Physical layout", "布局布线"], via: ["Via", "过孔"],
+  repair: ["RTL repair", "RTL 修正"], review: ["Engineer review · STA & PPA", "工程师复核 · 时序与 PPA"]
 };
 
 const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join("");
@@ -28,12 +24,16 @@ function trace(d, at, span = 0.85, color = "teal") {
 
 function papers(narrow) {
   const sheets = [
-    ["workload", "blue", ["X 16×64", "W 64×16", "Q 16×16"]],
-    ["tile", "teal", narrow ? ["16 MACs", "ACC24", "2 KiB"] : ["16 INT8 MACs", "24-bit ACC", "2 KiB SRAM"]],
-    ["budget", "orange", narrow ? ["2 ns", "1 pJ/MAC", "0.1 mm²"] : ["Tclk ≤ 2 ns", "≤ 1 pJ/MAC", "≤ 0.1 mm²"]]
+    ["graph", "blue", `<path d="M8 5L39 16L8 29L39 45L8 56M39 16H78L111 30L78 45H39M39 45L78 16"/>
+      ${[[8,5],[8,29],[8,56],[39,16],[39,45],[78,16],[78,45],[111,30]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6"/>`).join("")}`],
+    ["timing", "teal", `<path d="M0 22H10V3H36V22H62V3H88V22H118M0 43H20L28 57H79L87 43H118M0 57H20L28 43H79L87 57H118"/>
+      <path stroke-dasharray="4 4" opacity=".6" d="M10 0V62M62 0V62M114 0V62"/>`],
+    ["cells", "orange", repeat(3, i => `<g transform="translate(${i===1 ? 118 : 0} ${i*21}) scale(${i===1 ? -1 : 1} 1)">
+      <path fill="currentColor" d="M0 0h19v16H0zM21 0h32v16H21zM55 0h24v16H55zM81 0h35v16H81z"/>
+      <path opacity=".55" d="M0 18H118M8 4H15M33 12H48M62 4H73M88 12H109"/></g>`)]
   ];
   const x = narrow ? 7 : 11;
-  return sheets.map(([name, color, lines], i) => `
+  return sheets.map(([name, color, drawing], i) => `
     <g class="design-sheet design-${color}" transform="translate(${narrow ? `${i * 96} 0` : `0 ${i * 126}`})">
       <g transform="scale(${narrow ? ".58 .9" : "1"})">
         <path fill="#ecf1f2" d="M4 4H127L148 25V112H4Z"/>
@@ -42,44 +42,41 @@ function papers(narrow) {
       </g>
       ${label(name, x, narrow ? 20 : 24)}
       <path stroke="currentColor" opacity=".3" d="M${x} ${narrow ? 27 : 31}H${narrow ? 77 : 133}"/>
-      ${lines.map((line, j) => `<text x="${x}" y="${narrow ? 45 + j * 21 : 51 + j * 23}">${line}</text>`).join("")}
+      <g class="design-input" transform="${narrow ? "translate(8 39) scale(.57 .74)" : "translate(13 40)"}">${drawing}</g>
       <path class="design-scan" d="M3 31H${narrow ? 81 : 141}" data-at="${i * 0.24}"/>
     </g>`).join("");
 }
 
-function proposal() {
-  return `${label("proposal", 0, 16)}<text x="252" y="16" text-anchor="end" class="design-muted">mac.sv</text>
-    <text x="0" y="50" data-label="target" class="design-constraint"></text>
-    <path stroke="var(--line)" d="M0 60V174"/>
-    ${[
-      `<tspan>logic signed</tspan> <tspan>[7:0]</tspan> x, w;`,
-      `<tspan>logic signed</tspan> <tspan>[23:0]</tspan> acc;`,
-      `<tspan>always_ff</tspan> @(<tspan>posedge</tspan> clk)`,
-      `<tspan>if</tspan> (first) acc &lt;= x*w;`,
-      `<tspan>else</tspan> acc &lt;= acc + x*w;`
-    ].map((line, i) => `<g transform="translate(0 ${i * 22 + 60})">
-      <rect class="design-highlight" width="255" height="22" data-at="${1.45 + i * 0.33}"/>
-      <text x="${i >= 3 ? 28 : 10}" y="17">${line}</text>
+function choices() {
+  const reg = (x,y) => `<g transform="translate(${x} ${y})" stroke="currentColor" stroke-width="1.6">
+    <rect x="-11" y="-13" width="22" height="26" fill="white"/>
+    <path d="M-6 13L0 7L6 13M-5 -4H5"/></g>`;
+  return `${label("choices")}${["A", "B"].map((id,i) => `
+    <g class="design-choice design-${i ? "teal" : "blue"}" transform="translate(0 ${65+i*74})">
+      <rect class="design-selection" width="258" height="66" y="-33" rx="4" fill="currentColor" fill-opacity=".055" stroke="currentColor"/>
+      <text x="9" y="6" font-weight="bold" fill="currentColor">${id}</text>
+      ${trace("M34 -21H49L64 -10M34 -6H49L64 -10M88 -10H148L161 0M34 18H148L161 6M185 3H248",1.1+i*.65,.9,i ? "teal" : "blue")}
+      <g fill="white" stroke="currentColor" stroke-width="1.6"><circle cx="75" cy="-10" r="14"/><circle cx="173" cy="3" r="14"/></g>
+      <g text-anchor="middle" font-size="21"><text x="75" y="-3">×</text><text x="173" y="10">+</text></g>
+      ${i ? reg(118,-10)+reg(118,18) : ""}${reg(216,3)}
     </g>`).join("")}`;
 }
 
-function analysis() {
-  return `${label("analysis")}
-    ${trace("M66 73H74L86 85M66 111H74L86 99", 3.35)}
-    ${trace("M116 92H136", 3.7, .45)}
-    ${trace("M239 92V48H153V75", 3.55, .8, "blue")}
-    ${trace("M170 92H247", 4, .6, "orange")}
-    <text y="79">x<tspan>[7:0]</tspan></text><text y="117">w<tspan>[7:0]</tspan></text>
-    <text x="45" y="54">acc<tspan>[23:0]</tspan></text>
-    <circle cx="99" cy="92" r="17" stroke="#087e82" fill="#e4f4f2"/>
-    <text x="99" y="99" class="design-plus" text-anchor="middle">×</text>
-    <circle cx="153" cy="92" r="17" stroke="#3265ad" fill="#ebf2fc"/>
-    <text x="153" y="99" class="design-plus" text-anchor="middle">+</text>
-    <rect x="186" y="71" width="43" height="42" fill="#ebf2fc" stroke="#3265ad"/>
-    <path d="M199 113L207 105L215 113" stroke="#3265ad"/>
-    <text x="207" y="96" text-anchor="middle">D Q</text>
-    <circle cx="239" cy="92" r="3" fill="#3265ad"/>
-    <text x="124" y="156" text-anchor="middle" fill="var(--design-orange)" data-label="slice"></text>`;
+function rtl() {
+  return `${label("rtl")}<text x="255" y="22" class="design-muted" text-anchor="end">B.sv</text>
+    <path stroke="var(--line)" d="M0 37V171"/>
+    <rect class="design-highlight" width="255" height="22" y="124" data-at="6.2"/>
+    ${[
+      `<tspan>always_ff</tspan> @(<tspan>posedge</tspan> clk)`,
+      `<tspan>begin</tspan>`,
+      `p_q &lt;= x * w;`,
+      `b_q &lt;= b;`,
+      `y &lt;= p_q + <tspan class="design-fault" x="137">b;</tspan><tspan class="design-fix" x="137">b_q;</tspan>`,
+      `<tspan>end</tspan>`
+    ].map((line, i) => `<g transform="translate(0 ${i * 22 + 36})">
+      <rect class="design-highlight" width="255" height="22" data-at="${2.4 + i * .22}"/>
+      <text x="${i >= 2 && i <= 4 ? 30 : 10}" y="17">${line}</text>
+    </g>`).join("")}`;
 }
 
 function gates() {
@@ -87,14 +84,14 @@ function gates() {
     ${kind === "xor" ? `<path d="M-5 -16Q9 0 -5 16" fill="none"/>` : ""}
     <path d="${kind === "and" ? "M0 -16H23A16 16 0 0 1 23 16H0Z" : "M0 -16Q26 -16 39 0Q26 16 0 16Q14 0 0 -16Z"}"/>
   </g>`;
-  return `${label("gates")}<text class="design-muted" x="260" y="22" text-anchor="end">[7]</text>
-    ${trace("M23 54H65M23 74H65", 5)}
-    ${trace("M32 54V141H72M44 74V161H72", 5.05, 1.1)}
-    ${trace("M23 118H124V84H146M124 118V128H139", 5.1, 1, "orange")}
-    ${trace("M97 64H146M110 64V108H139", 5.6, 0.85, "blue")}
-    ${trace("M178 74H232", 6.1, 0.7, "blue")}
-    ${trace("M111 151H168V149H201M178 118H186V129H201", 6.05, 0.7, "orange")}
-    ${trace("M233 139H239", 6.6, 0.3, "orange")}
+  return `${label("gates")}<text class="design-muted" data-label="bit" x="260" y="22" text-anchor="end"></text>
+    ${trace("M23 54H65M23 74H65", 8.9)}
+    ${trace("M32 54V141H72M44 74V161H72", 8.95, 1.1)}
+    ${trace("M23 118H124V84H146M124 118V128H139", 9, 1, "orange")}
+    ${trace("M97 64H146M110 64V108H139", 9.5, 0.85, "blue")}
+    ${trace("M178 74H232", 10, 0.7, "blue")}
+    ${trace("M111 151H168V149H201M178 118H186V129H201", 9.95, 0.7, "orange")}
+    ${trace("M233 139H239", 10.5, 0.3, "orange")}
     ${gate("xor", 58, 64)}${gate("xor", 139, 74)}${gate("and", 72, 151)}${gate("and", 139, 118)}${gate("or", 194, 139)}
     <circle cx="32" cy="54" r="3"/><circle cx="44" cy="74" r="3"/>
     <circle cx="110" cy="64" r="3"/><circle cx="124" cy="118" r="3"/>
@@ -103,22 +100,26 @@ function gates() {
 }
 
 function simulation() {
-  const bus = (y, values, start, color) => values.map((value, i) => {
-    const x = start + i * 54;
-    const w = Math.min(54, 262 - x);
-    return `<g class="design-${color}" transform="translate(${x} ${y})">
-      <path fill="currentColor" fill-opacity="${value === "100" ? 0.2 : 0.04}" stroke="currentColor"
-        d="M0 0L4 -11H${w - 4}L${w} 0L${w - 4} 11H4Z"/>
-      <text text-anchor="middle" x="${w / 2}" y="5">${value}</text>
-    </g>`;
-  }).join("");
-  return `${label("simulation")}<text x="262" y="22" class="design-match" text-anchor="end">FF + 01 = 100</text>
-    ${repeat(4, i => `<path d="M${62 + i * 54} 40V170" stroke="#aebfca" stroke-dasharray="3 3"/>`)}
-    ${["clk", "a", "b", "sum"].map((s, i) => `<text y="${63 + 32 * i}">${s}</text>`).join("")}
-    <path stroke="#506371" stroke-width="1.8" d="M46 67H62${"V49h38V67h16".repeat(3)}V49H262V67"/>
-    ${bus(90, ["12", "52", "FF", "A8"], 46, "teal")}
-    ${bus(122, ["21", "0A", "01", "40"], 46, "teal")}
-    ${bus(154, ["033", "05C", "100", "0E8"], 62, "blue")}
+  const sample = (i, y, value) => `<g transform="translate(${46+i*54} ${y})">
+    <path fill="currentColor" fill-opacity=".08" stroke="currentColor" d="M0 0L4 -12H50L54 0L50 12H4Z"/>
+    <text x="27" y="5" text-anchor="middle" fill="currentColor">${value}</text></g>`;
+  // At the third edge, p_q is FF; using b (40) instead of b_q (01) shifts the addend by one cycle.
+  const results = ["013", "053", "100", "0E8"];
+  return `${label("simulation")}
+    ${repeat(4, i => `<path d="M${46 + i * 54} 40V170" stroke="#aebfca" stroke-dasharray="3 3"/>`)}
+    ${["clk", "ref", "rtl", "eq"].map((s, i) => `<text y="${63 + 32 * i}">${s}</text>`).join("")}
+    <path stroke="#506371" stroke-width="1.8" d="M38 67H46${"V49h27V67h27".repeat(4)}"/>
+    <g class="design-teal">${results.map((v,i) => sample(i,90,v)).join("")}</g>
+    <g class="design-blue">${results.map((v,i) => i===2 ? "" : sample(i,122,v)).join("")}</g>
+    <g class="design-fault">
+      <rect x="154" y="40" width="54" height="130" fill="currentColor" opacity=".09"/>
+      <text data-label="mismatch" x="262" y="22" text-anchor="end"></text>
+      ${sample(2,122,"13F")}<path stroke="currentColor" stroke-width="2" d="M46 147H154V165H208V147H262"/>
+    </g>
+    <g class="design-fix">
+      <text data-label="match" x="262" y="22" text-anchor="end"></text>
+      ${sample(2,122,results[2])}<path stroke="currentColor" stroke-width="2" d="M46 147H262"/>
+    </g>
     <path class="design-cursor" d="M46 41V170M41 38H51L46 46Z"/>`;
 }
 
@@ -183,17 +184,18 @@ function network(narrow) {
   </g>`;
 }
 
-function designInputs(narrow) {
-  const arrowPath = narrow ? "M85 147H104L115 138M214 147H198L187 138" : "M199 201V181L205 150M207 270H254V174L234 165";
-  const lib = narrow ? [12,130] : [170,221];
-  const flow = narrow ? [218,130] : [170,291];
-  return `${trace(arrowPath, .47, .8, "blue")}
-    <g class="design-sheet design-blue" transform="translate(${lib})">
-      ${label("library",0,0)}<text y="21">.lib</text><text y="41">LEF</text>
+function tradeoffs(narrow) {
+  return `<g class="design-frontier" transform="${narrow ? "translate(216 123)" : "translate(177 218)"}">
+    <text data-label="delay" y="12"></text>
+    <g transform="${narrow ? "translate(2 19) scale(1 .48)" : "translate(3 23)"}">
+      <path d="M0 0V87H72" stroke="#9ba9af" stroke-width="1.5"/>
+      ${[[20,6],[23,33],[37,16],[46,46],[59,59],[64,31],[60,14]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#b0c0c6"/>`).join("")}
+      <path stroke="#087e82" d="M8 12L16 44L30 62L52 74L68 78" stroke-width="2"/>
+      <circle cx="16" cy="44" r="5" fill="#3265ad"/><circle cx="52" cy="74" r="5" fill="#087e82"/>
     </g>
-    <g class="design-sheet design-teal" transform="translate(${flow})">
-      ${label("dataflow",0,0)}<text y="21">W@SRAM</text><text y="41">x → 16</text>
-    </g>`;
+    ${narrow ? "" : `<text x="32" y="76" fill="#3265ad">A</text><text x="65" y="95" fill="#087e82">B</text>`}
+    <text x="75" y="${narrow ? 77 : 129}" text-anchor="end" data-label="area"></text>
+  </g>`;
 }
 
 const part = (name, x, y, contents) => `<g class="design-${name}" transform="translate(${x} ${y})">${contents}</g>`;
@@ -207,57 +209,59 @@ function artwork(mode) {
   const tablet = mode === "tablet";
   const compact = mode === "compact";
   const verticalInput = mobile || compact;
-  const pos = mobile ? [[22,186], [22,377], [22,569], [22,766], [22,963]] :
-    compact ? [[22,186], [22,377], [307,80], [307,300], [602,80]] :
-    tablet ? [[285,14], [285,226], [16,442], [16,650], [305,442]] :
+  const pos = mobile ? [[22,196], [22,401], [22,832], [22,620], [22,1038]] :
+    compact ? [[22,196], [22,401], [313,100], [313,340], [606,100]] :
+    tablet ? [[285,14], [285,226], [16,657], [16,450], [305,450]] :
       [[285,14], [285,226], [588,14], [588,226], [885,14]];
-  const review = mobile ? [152,1362] : compact ? [431,558] : tablet ? [284,866] : [639,417];
+  const review = mobile ? [152,1435] : compact ? [418,636] : tablet ? [284,872] : [769,461];
+  const repair = mobile ? [226,597] : compact ? [319,599] : tablet ? [390,432] : [564,423];
   let connections;
   if (mobile) {
-    connections = `${arrow("M151 548V569", 4.45, 151, 569, 90)}
-      ${arrow("M151 741V766", 6.4, 151, 766, 90)}
-      ${arrow("M151 942V963", 8.3, 151, 963, 90, "orange")}
-      ${arrow("M276 1252H297V1342H6V217Q6 208 17 208", 10.5, 17, 208, 0, "orange")}`;
+    connections = `${arrow("M100 577V619", 3.75, 100, 619, 90)}
+      ${arrow("M284 710H293V597H156V576", 5.65, 156, 576, -90, "blue")}
+      ${arrow("M151 796V831", 8.2, 151, 831, 90)}
+      ${arrow("M284 971H294V1017H13V1177H22", 10.6, 22, 1177, 0, "orange")}
+      ${arrow("M276 1327H297V1410H6V253Q6 245 17 245", 13, 17, 245, 0, "orange")}`;
   } else if (compact) {
-    connections = `${arrow("M265 469H286V144H304", 4.45, 304, 144)}
-      ${arrow("M439 259V296", 6.4, 439, 296, 90)}
-      ${arrow("M572 219H602", 6.72, 602, 219, 0, "orange")}
-      ${arrow("M573 390H602", 8.3, 602, 390, 0, "blue")}
-      ${arrow("M729 456V558H6V208H17", 10.5, 17, 208, 0, "orange")}`;
+    connections = `${arrow("M280 478H309", 3.75, 309, 478)}
+      ${arrow("M444 517V599H145V577", 5.65, 145, 577, -90, "blue")}
+      ${arrow("M445 333V281", 8.2, 445, 281, -90)}
+      ${arrow("M578 239H606", 10.6, 606, 239, 0, "orange")}
+      ${arrow("M733 476V636H6V245H17", 13, 17, 245, 0, "orange")}`;
   } else if (tablet) {
-    connections = `${arrow("M408 194V219", 3, 408, 219, 90)}
-      ${arrow("M408 400V417H144V439", 4.45, 144, 439, 90)}
-      ${arrow("M148 621V645", 6.4, 148, 645, 90)}
-      ${arrow("M281 581H305", 6.72, 305, 581, 0, "orange")}
-      ${arrow("M281 751H304", 8.3, 304, 751, 0, "blue")}
-      ${arrow("M432 821V866H6V410H261V163", 10.5, 261, 163, -90, "orange")}`;
+    connections = `${arrow("M379 402V410H144V449", 3.75, 144, 449, 90)}
+      ${arrow("M250 449V432H490V403", 5.65, 490, 403, -90, "blue")}
+      ${arrow("M148 625V656", 8.2, 148, 656, 90)}
+      ${arrow("M281 796H291V589H305", 10.6, 305, 589, 0, "orange")}
+      ${arrow("M432 821V872H4V390H267V163", 13, 267, 163, -90, "orange")}`;
   } else {
-    connections = `${arrow("M408 194V221", 3, 408, 221, 90)}
-      ${arrow("M532 318H548Q561 318 561 305V91Q561 78 574 78H583", 4.45, 583, 78)}
-      ${arrow("M720 193V222", 6.4, 720, 222, 90)}
-      ${arrow("M853 153H885", 6.72, 885, 153, 0, "orange")}
-      ${arrow("M854 316H884", 8.3, 884, 316, 0, "blue")}
-      ${arrow("M1012 390V403Q1012 417 998 417H275Q261 417 261 403V163", 10.5, 261, 163, -90, "orange")}`;
+    connections = `${arrow("M544 315H583", 3.75, 583, 315)}
+      ${arrow("M720 401V411Q720 423 708 423H422Q410 423 410 411V401", 5.65, 410, 401, -90, "blue")}
+      ${arrow("M720 222V193", 8.2, 720, 193, -90)}
+      ${arrow("M853 153H885", 10.6, 885, 153, 0, "orange")}
+      ${arrow("M1012 390V447Q1012 461 998 461H275Q261 461 261 447V163", 13, 261, 163, -90, "orange")}`;
   }
-  return `${part("papers", 12, verticalInput ? 6 : 20, papers(verticalInput))}${designInputs(verticalInput)}${network(verticalInput)}
-    ${verticalInput ? arrow("M151 178V183", 1.43, 151, 183, 90) + arrow("M151 363V377", 3, 151, 377, 90) : arrow("M274 119H283", 1.34, 283, 119)}
-    ${part("rtl", ...pos[0], proposal())}${part("tree", ...pos[1], analysis())}
+  return `${part("papers", 12, verticalInput ? 6 : 20, papers(verticalInput))}${tradeoffs(verticalInput)}${network(verticalInput)}
+    ${verticalInput ? arrow("M151 178V195", 1.3, 151, 195, 90) + arrow("M151 374V400", 2.15, 151, 400, 90) : arrow("M274 119H283", 1.3, 283, 119) + arrow("M408 194V222", 2.15, 408, 222, 90)}
+    ${part("choices", ...pos[0], choices())}${part("rtl", ...pos[1], rtl())}
     ${part("gates", ...pos[2], gates())}${part("scope", ...pos[3], simulation())}
     ${part("layout", ...pos[4], layout())}${connections}
-    <g class="design-feedback" transform="translate(${review[0]} ${review[1]})">
-      <text data-label="review" text-anchor="middle" y="6"></text>
+    <g class="design-feedback" text-anchor="middle">
+      <text x="${repair[0]}" y="${repair[1]+6}" fill="var(--design-blue)" data-label="repair"></text>
+      <text x="${review[0]}" y="${review[1]+6}" data-label="review"></text>
     </g>`;
 }
 
 function timeline(svg) {
   const motions = [];
+  const duration = 15;
   const animate = (node, start, span, frames) => {
     const keys = frames.map((frame, index) => ({
-      ...frame, offset: (start + span * index / (frames.length - 1)) / 12
+      ...frame, offset: (start + span * index / (frames.length - 1)) / duration
     }));
     // Hold the ends so the browser does not interpolate back to the base style.
     const motion = node.animate([{...frames[0], offset: 0}, ...keys, {...frames.at(-1), offset: 1}],
-      { duration: 12000, iterations: Infinity });
+      { duration: duration * 1000, iterations: Infinity });
     motion.pause();
     motions.push(motion);
   };
@@ -272,30 +276,36 @@ function timeline(svg) {
   }
   const change = (selector, start, span, frames) => animate(svg.querySelector(selector), start, span, frames);
   change(".design-net", .65, 1.5, [{fill: "#fff"}, {fill: "#80d6cb"}, {fill: "#fff"}]);
-  change(".design-tree circle", 3.5, 1, [{fill: "#e4f4f2"}, {fill: "#70cebf"}, {fill: "#e4f4f2"}]);
+  change(".design-selection", .85, 1.3, [{opacity: .25}, {opacity: 1}, {opacity: .25}]);
+  change(".design-choice.design-teal .design-selection", 0, 2.2, [{opacity: 1}, {opacity: .25}, {opacity: 1}]);
+  for (const node of svg.querySelectorAll(".design-fault, .design-fix")) {
+    const error = node.classList.contains("design-fault") ? 1 : 0;
+    const code = node.closest(".design-rtl");
+    const start = 3.3;
+    animate(node, start, (code ? 6.6 : 7.65) - start, [
+      {opacity: 1-error, easing: "step-start"}, {opacity: error, easing: "step-end"}, {opacity: 1-error}
+    ]);
+  }
   for (const [i, gate] of svg.querySelectorAll(".design-gate path:last-child").entries()) {
     const fill = getComputedStyle(gate).fill;
-    animate(gate, [5, 5.7, 5.4, 5.8, 6.2][i], 1, [{fill}, {fill: i === 4 ? "#ffa565" : "#80d6cb"}, {fill}]);
+    animate(gate, [8.9, 9.6, 9.3, 9.7, 10.1][i], 1, [{fill}, {fill: i === 4 ? "#ffa565" : "#80d6cb"}, {fill}]);
   }
-  change(".design-cursor", 6.5, 2.2, [0, 64, 129, 129, 215].map(x => ({transform: `translateX(${x}px)`})));
-  change(".design-match", 7.15, 1.6, [{fill: "#087e82"}, {fill: "#a4382b"}, {fill: "#087e82"}]);
+  change(".design-cursor", 4.1, 4.2, [0, 108, 108, 108, 108, 108, 216].map(x => ({transform: `translateX(${x}px)`})));
   for (const [i, row] of svg.querySelectorAll(".design-row").entries()) {
-    animate(row, 7.1 + i * .1, .38, [{opacity: .4}, {opacity: 1}]);
+    animate(row, 10.5 + i * .1, .38, [{opacity: .55}, {opacity: 1}]);
   }
-  change(".design-metal", 8.12, .8, [{opacity: .2}, {opacity: 1}]);
-  change(".design-carry", 8.9, 1.8, [{strokeDashoffset: 100}, {strokeDashoffset: 0}]);
-  change(".design-probe", 8.28, 2.5, [0, 1, 1, 0].map((opacity, i) => ({opacity, transform: `translateY(${i * 95}px)`})));
-  change(".design-feedback", 10.15, 1.8, [{fill: "#687072"}, {fill: "#a4382b"}, {fill: "#687072"}]);
+  change(".design-metal", 11.15, .8, [{opacity: .45}, {opacity: 1}]);
+  change(".design-carry", 11.5, 1.8, [{strokeDashoffset: 100}, {strokeDashoffset: 0}]);
+  change(".design-probe", 11, 2.5, [0, 1, 1, 0].map((opacity, i) => ({opacity, transform: `translateY(${i * 95}px)`})));
+  change("[data-label=review]", 13, 1.9, [{fill: "#687072"}, {fill: "#b55025"}, {fill: "#687072"}]);
   return motions;
 }
 
 export function mount(host, lang) {
-  const brief = document.createElement("p");
-  brief.className = "design-brief";
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.classList.add("design-scene");
   svg.setAttribute("role", "img");
-  host.append(brief, svg);
+  host.append(svg);
   let mode;
   let motions = [];
   let running = false;
@@ -308,7 +318,6 @@ export function mount(host, lang) {
   function setLanguage(language) {
     lang = language;
     const index = lang === "zh" ? 1 : 0;
-    brief.textContent = labels.brief[index];
     svg.setAttribute("aria-label", labels.description[index]);
     for (const node of svg.querySelectorAll("[data-label]")) node.textContent = labels[node.dataset.label][index];
   }
@@ -322,7 +331,7 @@ export function mount(host, lang) {
     const time = motions[0]?.currentTime ?? 0;
     for (const motion of motions) motion.cancel();
     svg.dataset.mode = mode;
-    svg.setAttribute("viewBox", `0 0 ${{mobile: "304 1380", tablet: "575 900", compact: "876 578", desktop: "1152 440"}[mode]}`);
+    svg.setAttribute("viewBox", `0 0 ${{mobile: "304 1455", tablet: "575 900", compact: "876 659", desktop: "1152 486"}[mode]}`);
     svg.innerHTML = artwork(mode);
     setLanguage(lang);
     motions = timeline(svg);
