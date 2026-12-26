@@ -7,9 +7,9 @@
 }
 .cim-controls { display: flex; justify-content: space-between; gap: 10px 22px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .cim-mode-list, .cim-medium-list { display: grid; grid-template-columns: repeat(4, auto); row-gap: 5px; }
-.cim-medium-list { --cim-color: var(--teal); grid-template-columns: repeat(3, 1fr); min-width: 238px; }
+.cim-medium-list { --cim-color: var(--teal); grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 360px); min-width: 238px; }
 .cim-controls [role="group"] > div { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; font-size: 15px; line-height: 1.4; }
-.cim-behavior { grid-column: 1 / -1; padding-top: 3px; color: #495554; font-size: 13px; line-height: 1.35; }
+.cim-behavior { grid-column: 1 / -1; min-height: 4.05em; padding-top: 3px; color: #495554; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .cim-component button {
   background: white;
   color: #465051;

@@ -6,7 +6,7 @@ const labels = {
   paper: ["Paper", "论文"], spec: ["Spec", "规格"], vectors: ["Workload", "工作负载"], tests: ["Tests", "测试向量"],
   library: ["Cell library", "工艺库"], dataflow: ["Dataflow", "数据流"], architecture: ["Arch.", "架构"],
   proposal: ["AI proposal · RTL", "AI 候选方案 · RTL"], target: ["8-bit add · 2 ns clock", "8 位加法 · 时钟周期 2 ns"],
-  analysis: ["RTL width analysis", "源码位宽分析"], gates: ["Gate netlist", "门级网表"],
+  analysis: ["RTL structure analysis", "RTL 结构分析"], gates: ["Gate netlist", "门级网表"],
   simulation: ["Simulation", "波形仿真"], layout: ["Physical layout", "布局布线"],
   via: ["Via", "过孔"], review: ["Engineer reviews carry timing", "工程师复核进位路径时序"]
 };
