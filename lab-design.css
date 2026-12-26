@@ -1,10 +1,11 @@
+.design-brief { margin: 0 0 15px; color: #495554; font-size: 16px; line-height: 1.55; text-wrap: pretty; }
 .design-scene {
   --design-teal: #087e82;
   --design-orange: #c05828;
   --design-blue: #3265ad;
   display: block;
   width: 100%;
-  height: var(--scene-h, 520px);
+  height: auto;
   margin: auto;
   background: white;
   color: var(--ink);
@@ -13,9 +14,10 @@
   letter-spacing: 0;
 }
 
-.design-scene[data-mode="compact"] { min-height: 514px; }
-.design-scene[data-mode="tablet"] { max-width: 690px; height: auto; }
-.design-scene[data-mode="mobile"] { max-width: 346px; height: auto; }
+.design-scene[data-mode="desktop"] { height: calc(var(--scene-h) - 40px); }
+.design-scene[data-mode="tablet"] { max-width: 690px; }
+.design-scene[data-mode="mobile"] { max-width: 346px; }
+.design-scene:is([data-mode="mobile"], [data-mode="compact"]) .design-papers text { font-size: 14px; }
 .design-scene path { stroke-linejoin: round; }
 .design-scene :where(path:not([fill])) { fill: none; }
 .design-scene .design-label { font: 750 19px var(--sans); }
@@ -25,7 +27,6 @@
 .design-scene .design-blue { color: var(--design-blue); }
 .design-sheet .design-label { fill: currentColor; font-size: 17px; }
 .design-scene .design-sheet:not(.design-papers .design-sheet) .design-label { font-size: 15px; }
-.design-scene[data-mode="mobile"] .design-sheet .design-label { font-size: 14px; }
 .design-sheet .design-scan { stroke: currentColor; stroke-width: 3; opacity: 0; }
 
 .design-net { fill: white; }
@@ -40,6 +41,7 @@
 }
 .design-arrow .design-line { opacity: .55; }
 .design-rtl .design-label { fill: var(--accent); }
+.design-rtl > g { font-size: 16px; }
 .design-constraint { font: 600 17px var(--sans); fill: var(--design-teal); }
 .design-highlight { fill: #c9ece6; opacity: 0; }
 .design-rtl tspan { fill: var(--design-blue); }
@@ -69,7 +71,6 @@
   .design-scene { font-size: 17px; }
   .design-scene .design-label { font-size: 20px; }
   .design-sheet .design-label { font-size: 18px; }
-  .design-scene[data-mode="compact"] .design-sheet .design-label { font-size: 16px; }
   .design-constraint { font-size: 19px; }
   .design-feedback { font-size: 21px; }
 }

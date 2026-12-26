@@ -1,12 +1,17 @@
 const labels = {
-  description: [
-    "AI proposes a registered adder for two 8-bit operands. The tools trace the ninth bit through the netlist, simulation and layout. An engineer reviews the carry path against the 2 ns clock period.",
-    "AI 提出带输出寄存器的 8 位加法器。工具分析位宽，在网表、仿真和版图中追踪第九位进位，工程师按 2 ns 时钟周期复核进位路径。"
+  brief: [
+    "Transformer query projection: fit INT8 inputs and weights in 2 KiB of SRAM. Reuse the weights across 16 tokens to deliver 16 outputs every 64 cycles.",
+    "为 Transformer 的 Q 投影设计 NPU 计算单元：用 2 KiB 片上 SRAM 存放 INT8 输入和权重，16 个 token 复用同一组权重，每 64 拍输出 16 个结果。"
   ],
-  paper: ["Paper", "论文"], spec: ["Spec", "规格"], vectors: ["Workload", "工作负载"], tests: ["Tests", "测试向量"],
-  library: ["Cell library", "工艺库"], dataflow: ["Dataflow", "数据流"], architecture: ["Arch.", "架构"],
-  proposal: ["AI proposal · RTL", "AI 候选方案 · RTL"], target: ["8-bit add · 2 ns clock", "8 位加法 · 时钟周期 2 ns"],
+  description: [
+    "AI maps a 16 by 64 input and 64 by 16 weights onto 16 INT8 MAC lanes with 24-bit accumulators and 2 KiB of local SRAM. Example targets: 2 ns clock, 1 pJ per MAC and 0.1 mm². The netlist, waveforms and layout isolate the carry from bit 7 to bit 8 of one accumulator for timing review.",
+    "AI 将 16×64 的输入与 64×16 的权重矩阵映射到 16 路 INT8 乘累加单元，每路使用 24 位累加器，共用 2 KiB 片上 SRAM。示例目标为时钟周期 2 ns、每次乘累加能耗 1 pJ、面积 0.1 mm²。工程师沿网表、仿真波形和版图复核一路累加器从第 7 位到第 8 位的进位时序。"
+  ],
+  workload: ["GEMM", "矩阵乘"], tile: ["NPU tile", "NPU 单元"], budget: ["Targets", "预算"],
+  library: ["Cell library", "工艺库"], dataflow: ["Dataflow", "数据流"],
+  proposal: ["AI-proposed RTL", "AI 候选 RTL"], target: ["One of 16 INT8 MAC lanes", "16 路 INT8 乘累加中的一路"],
   analysis: ["RTL structure analysis", "RTL 结构分析"], gates: ["Gate netlist", "门级网表"],
+  slice: ["Carry out of acc[7:0]", "累加器低 8 位的进位"],
   simulation: ["Simulation", "波形仿真"], layout: ["Physical layout", "布局布线"],
   via: ["Via", "过孔"], review: ["Engineer reviews carry timing", "工程师复核进位路径时序"]
 };
@@ -22,64 +27,59 @@ function trace(d, at, span = 0.85, color = "teal") {
 }
 
 function papers(narrow) {
-  const plot = `<path stroke="#8498a6" d="M65 53V93H133"/>
-    <path stroke="currentColor" stroke-width="2" d="M69 87L84 84 99 75 114 68 130 55"/>
-    <path stroke="#c05828" stroke-width="2" d="M69 88L84 86 99 82 114 79 130 76"/>`;
-  const drawings = [
-    `<path stroke="#94a5ad" stroke-width="2.5" d="M11 37H129M11 45H81M11 53H53M11 61H49M11 69H53M11 77H50M11 85H46M11 93H55"/>
-     ${plot}`,
-    `<text x="11" y="52">ADD.U8</text><text x="11" y="75">Tclk ≤ 2 ns</text>
-     <path d="M11 95H20V84H39V95H58V84H77V95H96V84H115V95H133" stroke="currentColor" stroke-width="1.7"/>`,
-    `<path stroke="#b7c9c6" d="M9 34H135M9 56H135M9 77H135M9 99H135M48 34V99M87 34V99"/>
-     <rect x="9" y="78" width="126" height="20" fill="#d9f1ed"/>
-     <text x="19" y="51">a</text><text x="59" y="51">b</text><text x="96" y="51">sum</text>
-     <text x="19" y="72">12</text><text x="59" y="72">21</text><text x="96" y="72">033</text>
-     <text x="19" y="94">FF</text><text x="59" y="94">01</text><text x="96" y="94">100</text>`
+  const sheets = [
+    ["workload", "blue", ["X 16×64", "W 64×16", "Q 16×16"]],
+    ["tile", "teal", narrow ? ["16 MACs", "ACC24", "2 KiB"] : ["16 INT8 MACs", "24-bit ACC", "2 KiB SRAM"]],
+    ["budget", "orange", narrow ? ["2 ns", "1 pJ/MAC", "0.1 mm²"] : ["Tclk ≤ 2 ns", "≤ 1 pJ/MAC", "≤ 0.1 mm²"]]
   ];
-  if (narrow) {
-    drawings[0] = `<g transform="translate(-39 -1) scale(.85 .96)">${plot}</g>`;
-    drawings[1] = `<text x="9" y="55">ADD.U8</text><text x="9" y="80">2 ns</text>`;
-    drawings[2] = `<path stroke="#b7c9c6" d="M8 39H76M8 62H76M8 86H76M43 39V62"/>
-      <text x="15" y="56">FF</text><text x="50" y="56">01</text><text x="27" y="80">100</text>`;
-  }
-  return ["paper", "spec", narrow ? "tests" : "vectors"].map((name, i) => `
-    <g class="design-sheet design-${["blue", "orange", "teal"][i]}" transform="translate(${narrow ? `${i * 96} 0` : `0 ${i * 126}`})">
+  const x = narrow ? 7 : 11;
+  return sheets.map(([name, color, lines], i) => `
+    <g class="design-sheet design-${color}" transform="translate(${narrow ? `${i * 96} 0` : `0 ${i * 126}`})">
       <g transform="scale(${narrow ? ".58 .9" : "1"})">
         <path fill="#ecf1f2" d="M4 4H127L148 25V112H4Z"/>
         <path fill="white" stroke="#a2b5bb" d="M0 0H123L144 21V108H0Z"/>
         <path fill="currentColor" fill-opacity=".13" stroke="currentColor" d="M123 0V21H144Z"/>
       </g>
-      ${label(name, narrow ? 7 : 11, 26)}${drawings[i]}
+      ${label(name, x, narrow ? 20 : 24)}
+      <path stroke="currentColor" opacity=".3" d="M${x} ${narrow ? 27 : 31}H${narrow ? 77 : 133}"/>
+      ${lines.map((line, j) => `<text x="${x}" y="${narrow ? 45 + j * 21 : 51 + j * 23}">${line}</text>`).join("")}
       <path class="design-scan" d="M3 31H${narrow ? 81 : 141}" data-at="${i * 0.24}"/>
     </g>`).join("");
 }
 
 function proposal() {
-  return `${label("proposal", 0, 16)}<text x="252" y="16" text-anchor="end" class="design-muted">add.sv</text>
+  return `${label("proposal", 0, 16)}<text x="252" y="16" text-anchor="end" class="design-muted">mac.sv</text>
     <text x="0" y="50" data-label="target" class="design-constraint"></text>
     <path stroke="var(--line)" d="M0 60V174"/>
     ${[
-      `<tspan>input</tspan> clk;`,
-      `<tspan>input</tspan> <tspan>[7:0]</tspan> a, b;`,
-      `<tspan>output logic</tspan> <tspan>[8:0]</tspan> sum;`,
+      `<tspan>logic signed</tspan> <tspan>[7:0]</tspan> x, w;`,
+      `<tspan>logic signed</tspan> <tspan>[23:0]</tspan> acc;`,
       `<tspan>always_ff</tspan> @(<tspan>posedge</tspan> clk)`,
-      `sum <tspan>&lt;=</tspan> a <tspan>+</tspan> b;`
+      `<tspan>if</tspan> (first) acc &lt;= x*w;`,
+      `<tspan>else</tspan> acc &lt;= acc + x*w;`
     ].map((line, i) => `<g transform="translate(0 ${i * 22 + 60})">
       <rect class="design-highlight" width="255" height="22" data-at="${1.45 + i * 0.33}"/>
-      <text x="${i === 4 ? 33 : 10}" y="17">${line}</text>
+      <text x="${i >= 3 ? 28 : 10}" y="17">${line}</text>
     </g>`).join("")}`;
 }
 
 function analysis() {
   return `${label("analysis")}
-    ${trace("M76 95H88L110 117M76 154H88L110 132", 3.35)}
-    ${trace("M145 124H164L199 99", 3.9)}${trace("M145 61H164L199 84", 3.55, 1.1, "blue")}
-    <text y="101">a<tspan>[7:0]</tspan></text><text y="160">b<tspan>[7:0]</tspan></text>
-    <text x="46" y="67">sum<tspan>[8:0]</tspan></text>
-    <circle cx="125" cy="124" r="20" stroke="#087e82" fill="#e4f4f2"/>
-    <text x="125" y="131" class="design-plus" text-anchor="middle">+</text>
-    <circle cx="220" cy="92" r="23" stroke="#3265ad" fill="#ebf2fc"/>
-    <text x="220" y="98" text-anchor="middle">&lt;=</text>`;
+    ${trace("M66 73H74L86 85M66 111H74L86 99", 3.35)}
+    ${trace("M116 92H136", 3.7, .45)}
+    ${trace("M239 92V48H153V75", 3.55, .8, "blue")}
+    ${trace("M170 92H247", 4, .6, "orange")}
+    <text y="79">x<tspan>[7:0]</tspan></text><text y="117">w<tspan>[7:0]</tspan></text>
+    <text x="45" y="54">acc<tspan>[23:0]</tspan></text>
+    <circle cx="99" cy="92" r="17" stroke="#087e82" fill="#e4f4f2"/>
+    <text x="99" y="99" class="design-plus" text-anchor="middle">×</text>
+    <circle cx="153" cy="92" r="17" stroke="#3265ad" fill="#ebf2fc"/>
+    <text x="153" y="99" class="design-plus" text-anchor="middle">+</text>
+    <rect x="186" y="71" width="43" height="42" fill="#ebf2fc" stroke="#3265ad"/>
+    <path d="M199 113L207 105L215 113" stroke="#3265ad"/>
+    <text x="207" y="96" text-anchor="middle">D Q</text>
+    <circle cx="239" cy="92" r="3" fill="#3265ad"/>
+    <text x="124" y="156" text-anchor="middle" fill="var(--design-orange)" data-label="slice"></text>`;
 }
 
 function gates() {
@@ -150,7 +150,7 @@ function layout() {
       <path stroke="#224e58" stroke-width="4" d="M${x - 2} ${y}h4M${x + dx - 2} ${y}h4"/>`;
   });
   const carry = "M0 99H48V61H95V124H153V195H210V249H254";
-  return `${label("layout")}<text x="254" y="22" class="design-muted" text-anchor="end">sum[8]</text>
+  return `${label("layout")}<text x="254" y="22" class="design-muted" text-anchor="end">c₈</text>
     <g transform="translate(0 40)">
       <rect x="3" y="3" width="248" height="280" fill="#edf5f5" stroke="#74969e"/>
       ${cells}<g class="design-metal">${metal}</g>
@@ -170,7 +170,7 @@ function layout() {
 }
 
 function network(narrow) {
-  const channels = ["blue", "orange", "teal"];
+  const channels = ["blue", "teal", "orange"];
   return `<g class="design-net" transform="${narrow ? "translate(151 127) rotate(90) scale(.75 1.1)" : "translate(205 119)"}">
     ${channels.map((color, i) => {
       const path = narrow ? `M-31 ${(1-i)*87}H-16V${(1-i)*27}H0` :
@@ -192,8 +192,7 @@ function designInputs(narrow) {
       ${label("library",0,0)}<text y="21">.lib</text><text y="41">LEF</text>
     </g>
     <g class="design-sheet design-teal" transform="translate(${flow})">
-      ${label("architecture",0,0)}${label("dataflow",0,20)}
-      <text y="41">ADD → Q</text>
+      ${label("dataflow",0,0)}<text y="21">W@SRAM</text><text y="41">x → 16</text>
     </g>`;
 }
 
@@ -291,10 +290,12 @@ function timeline(svg) {
 }
 
 export function mount(host, lang) {
+  const brief = document.createElement("p");
+  brief.className = "design-brief";
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.classList.add("design-scene");
   svg.setAttribute("role", "img");
-  host.append(svg);
+  host.append(brief, svg);
   let mode;
   let motions = [];
   let running = false;
@@ -307,6 +308,7 @@ export function mount(host, lang) {
   function setLanguage(language) {
     lang = language;
     const index = lang === "zh" ? 1 : 0;
+    brief.textContent = labels.brief[index];
     svg.setAttribute("aria-label", labels.description[index]);
     for (const node of svg.querySelectorAll("[data-label]")) node.textContent = labels[node.dataset.label][index];
   }
