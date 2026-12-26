@@ -7,7 +7,7 @@ const loading = new Set();
 const modules = {
   stack: "./interactive-stack.js?v=20261226-5",
   cim: "./lab-cim.js?v=20261226-5",
-  design: "./lab-design.js?v=20261226-8",
+  design: "./lab-design.js?v=20261226-9",
   solver: "./lab-solver.js?v=20261226-5",
   map: "./lab-map.js?v=20261226-5"
 };

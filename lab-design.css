@@ -25,8 +25,8 @@
 .design-scene .design-orange { color: var(--design-orange); }
 .design-scene .design-blue { color: var(--design-blue); }
 .design-sheet .design-label { fill: currentColor; font-size: 17px; }
-.design-input { stroke: currentColor; stroke-width: 2; fill: currentColor; fill-opacity: .13; }
-.design-input circle { fill-opacity: 1; }
+.design-scene .design-library .design-label { font-size: 15px; fill: var(--design-blue); }
+.design-library { font-size: 15px; }
 .design-frontier { font: 600 14px var(--sans); fill: var(--muted); }
 .design-sheet .design-scan { stroke: currentColor; stroke-width: 3; opacity: 0; }
 
@@ -42,8 +42,9 @@
 }
 .design-arrow .design-line { opacity: .55; }
 .design-choices .design-label { fill: var(--design-teal); }
-.design-choice.design-blue .design-selection { opacity: .25; }
-.design-rtl > g { font-size: 16px; }
+.design-blocks { font: 650 14px var(--sans); fill: #475b63; }
+.design-option-a { opacity: 0; }
+.design-rtl > g { font-size: 15px; }
 .design-highlight { fill: #c9ece6; opacity: 0; }
 .design-rtl tspan { fill: var(--design-blue); }
 .design-scene .design-fault { color: var(--accent); fill: currentColor; opacity: 0; }
@@ -58,6 +59,13 @@
 .design-scope .design-cursor { stroke: var(--design-orange); stroke-width: 1.6; }
 .design-carry { stroke: var(--design-orange); stroke-width: 4; stroke-dasharray: 100; }
 .design-probe { opacity: 0; stroke: var(--design-orange); stroke-width: 3; }
+.design-tools { font: 16px var(--mono); }
+.design-prompt { fill: var(--design-teal); font-weight: 600; }
+.design-report { font-size: 15px; fill: #48595d; }
+.design-report > tspan:first-child { fill: var(--design-blue); }
+.design-ppa { font: 650 14px var(--sans); }
+.design-scene[data-mode="compact"] .design-tools { font-size: 15px; }
+.design-scene[data-mode="compact"] .design-report { font-size: 14px; }
 .design-feedback {
   font: 650 17px var(--sans);
   fill: var(--muted);
