@@ -16,6 +16,7 @@ html:has(#interactive-lab:target) { scroll-behavior: auto; }
 .lab-inner { max-width: 1300px; margin: auto; }
 .lab-topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .lab-topline h2 { margin: 4px 0 0; font-size: 38px; line-height: 1.25; }
+.lab-hint { margin: 6px 0 0; color: var(--muted); font: 13px/1.35 var(--mono); }
 .lab-playback { display: grid; place-items: center; background: transparent; border: 1px solid #c2c9c7; width: 45px; height: 45px; color: var(--accent); cursor: pointer; }
 .lab-playback:hover { background: #f9f3ef; border-color: var(--accent); }
 .lab-playback[data-paused="true"] .lab-pause, .lab-playback:not([data-paused="true"]) .lab-play { display: none; }
@@ -94,9 +95,10 @@ html:has(#interactive-lab:target) { scroll-behavior: auto; }
 .stack-scale { margin-top: 6px; font-size: 13px; }
 .stack-scale i { height: 8px; flex: 1; }
 .stack-slices { display: flex; grid-column: 2; grid-row: 1/3; justify-content: center; gap: 7px; font: 13px var(--mono); text-align: center; }
-.stack-slices [data-level] { flex: 0 1 52px; min-width: 0; }
-.stack-slices [data-level] div { display: grid; grid-template-columns: repeat(4,1fr); aspect-ratio: 1.22; gap: 1px; margin-bottom: 3px; }
-.stack-slices .is-hot div { outline: 2px solid var(--ink); outline-offset: 1px; }
+.stack-slices [data-level] { flex: 0 1 52px; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.stack-slices [data-level] > span:first-child { display: grid; grid-template-columns: repeat(4,1fr); aspect-ratio: 1.22; gap: 1px; margin-bottom: 3px; }
+.stack-slices [data-level]:hover { color: var(--accent-dark); }
+.stack-slices .is-hot > span:first-child { outline: 2px solid var(--ink); outline-offset: 1px; }
 @container (max-width: 689px) { .stack-pin { display: none; } }
 @container (max-width: 758px) {
   .stack-thermal { grid-template-columns: 1fr auto; gap: 10px; }
@@ -113,24 +115,28 @@ html:has(#interactive-lab:target) { scroll-behavior: auto; }
   .stack-slices { gap: 4px; font-size: 12px; }
   .stack-slices [data-level] { flex-basis: 46px; }
   .stack-slices [data-level]:first-child { min-width: 3em; }
-  .stack-slices [data-level] div { height: min(35px, 7cqw); aspect-ratio: auto; }
+  .stack-slices [data-level] > span:first-child { height: min(35px, 7cqw); aspect-ratio: auto; }
 }
 .stack-info { padding-left: 26px; border-left: 1px solid var(--line); }
 .stack-info h4 { margin: 0 0 8px; font-size: 22px; line-height: 1.3; }
 .stack-info p { margin: 0; color: #485253; font-size: 16px; line-height: 1.55; }
 .stack-monitor { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; margin: 18px 0 10px; font: 15px/1.4 var(--mono); }
-.stack-monitor div { padding: 5px 2px; text-align: center; background: #e0f4f1; color: #00676c; transition: background .18s, color .18s; }
+.stack-monitor button { min-width: 0; padding: 5px 2px; border: 0; text-align: center; background: #e0f4f1; color: #00676c; font: inherit; cursor: pointer; transition: background .18s, color .18s, opacity .18s, box-shadow .18s; }
+.stack-monitor button:hover { background: #c9ece7; }
 .stack-monitor small { display: block; font-size: 14px; }
 .stack-monitor b { font-weight: 500; white-space: nowrap; }
 .stack-monitor .request { background: #fff0da; color: #a24416; }
+.stack-monitor button.is-hot { box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 1px var(--accent); }
+.stack-monitor button.is-dim { opacity: .42; }
 .stack-key { display: flex; gap: 15px; flex-wrap: wrap; color: #00676c; font-size: 15px; font-weight: 700; }
 .stack-key span:first-child { color: #a24416; }
+.stack-info .stack-detail { margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--accent); background: #fbf6f3; color: #3f4b4b; font-size: 14px; line-height: 1.45; }
 .stack-info .stack-note { margin-top: 5px; font-size: 14px; }
 .stack-info .stack-assumption { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; font-size: 14px; }
 @media (min-width: 851px) and (max-height: 810px) {
   .stack-info { padding-left: 15px; }
   .stack-monitor { margin-block: 10px 5px; }
-  .stack-monitor div { padding-block: 2px; line-height: 1.2; }
+  .stack-monitor button { padding-block: 2px; line-height: 1.2; }
   .stack-monitor b { font-size: 14px; }
 }
 @media (max-width: 850px) {

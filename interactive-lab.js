@@ -5,13 +5,26 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const scenes = new Map();
 const loading = new Set();
 const modules = {
-  stack: "./interactive-stack.js?v=20261226-5",
-  cim: "./lab-cim.js?v=20261226-5",
-  design: "./lab-design.js?v=20261226-10",
-  solver: "./lab-solver.js?v=20261226-5",
+  stack: "./interactive-stack.js?v=20261229-2",
+  cim: "./lab-cim.js?v=20261229-2",
+  design: "./lab-design.js?v=20261229-2",
+  solver: "./lab-solver.js?v=20261229-2",
   map: "./lab-map.js?v=20261226-5"
 };
 const threeUrl = "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
+const labHash = "#interactive-lab";
+function labFromHash(hash = location.hash) {
+  if (hash !== labHash && !hash.startsWith(`${labHash}/`)) return null;
+  const name = hash.slice(labHash.length).replace(/^\/+/, "").split("/")[0].toLowerCase();
+  return modules[name] ? name : "stack";
+}
+function isLabHash(hash = location.hash) {
+  return hash === labHash || hash.startsWith(`${labHash}/`);
+}
+function replaceLabHash(name) {
+  const nextHash = `${labHash}/${name}`;
+  if (location.hash !== nextHash) history.replaceState(history.state, "", nextHash);
+}
 function preloadModule(url) {
   if (document.querySelector(`link[rel="modulepreload"][href="${new URL(url, location.href).href}"]`)) return;
   const link = document.createElement("link");
@@ -30,10 +43,12 @@ function schedulePreload() {
   if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 1800 });
   else setTimeout(start, 1200);
 }
-let selected = "stack";
+let selected = labFromHash() ?? "stack";
 let language = document.documentElement.lang.startsWith("zh") ? "zh" : "en";
 let visible = false;
 let paused = motion.matches;
+let lastScrollY = window.scrollY;
+let scrollDirection = "down";
 
 function sync() {
   for (const [name, scene] of scenes) {
@@ -69,7 +84,8 @@ async function showScene(name) {
   }
 }
 
-function select(tab) {
+function select(tab, { updateHash = true, load = true } = {}) {
+  if (!tab) return;
   selected = tab.dataset.lab;
   for (const item of tabs) {
     const on = item === tab;
@@ -77,9 +93,13 @@ function select(tab) {
     item.setAttribute("aria-selected", String(on));
     document.getElementById(item.getAttribute("aria-controls")).hidden = !on;
   }
+  if (updateHash) replaceLabHash(selected);
   sync();
-  showScene(selected);
+  if (load) showScene(selected);
 }
+
+const initialTab = tabs.find(tab => tab.dataset.lab === selected) ?? tabs[0];
+select(initialTab, { updateHash: false, load: false });
 
 tabs.forEach((tab, index) => {
   tab.addEventListener("click", () => select(tab));
@@ -92,9 +112,22 @@ tabs.forEach((tab, index) => {
     select(target);
   });
 });
+function applyLabHash({ scroll = false } = {}) {
+  const name = labFromHash();
+  if (!name) return;
+  const tab = tabs.find(item => item.dataset.lab === name);
+  select(tab, { updateHash: false });
+  if (scroll) root.scrollIntoView({ behavior: motion.matches ? "auto" : "smooth", block: "start" });
+}
+window.addEventListener("hashchange", () => applyLabHash({ scroll: true }));
 playback.addEventListener("click", () => { paused = !paused; sync(); });
 motion.addEventListener("change", () => { paused = motion.matches; sync(); });
 document.addEventListener("visibilitychange", sync);
+document.addEventListener("scroll", () => {
+  const currentScrollY = window.scrollY;
+  if (currentScrollY !== lastScrollY) scrollDirection = currentScrollY > lastScrollY ? "down" : "up";
+  lastScrollY = currentScrollY;
+}, { passive: true });
 document.addEventListener("homepage:language-change", event => {
   language = event.detail.lang;
   for (const scene of scenes.values()) scene.setLanguage(language);
@@ -117,18 +150,19 @@ new IntersectionObserver(([entry]) => {
 }).observe(root);
 window.addEventListener("load", schedulePreload, { once: true });
 document.addEventListener("scrollend", () => {
-  if (motion.matches) return;
+  if (motion.matches || scrollDirection !== "down") return;
   const margin = parseFloat(getComputedStyle(root).scrollMarginTop);
   const distance = root.getBoundingClientRect().top - margin;
   if (distance > 2 && distance < (innerHeight - margin) * .35) {
     root.scrollIntoView({ behavior: "smooth" });
   }
 });
-if (location.hash === "#interactive-lab") {
+if (isLabHash()) {
+  root.scrollIntoView({ behavior: "instant", block: "start" });
   document.fonts.ready.then(() => {
-    if (location.hash === "#interactive-lab" && Math.abs(root.getBoundingClientRect().top) < innerHeight) {
-      root.scrollIntoView({ behavior: "instant" });
-    }
+    if (!isLabHash()) return;
+    const bounds = root.getBoundingClientRect();
+    if (bounds.bottom > 0 && bounds.top < innerHeight) root.scrollIntoView({ behavior: "instant", block: "start" });
   });
 }
 sync();

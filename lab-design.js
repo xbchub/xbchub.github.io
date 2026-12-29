@@ -15,6 +15,44 @@ const labels = {
   synthesis: ["SYN", "综合"], routed: ["P&R", "布线"]
 };
 
+const stageCopy = {
+  inputs: {
+    title: ["Paper / Spec / Workload", "论文 / 规格 / 工作负载"],
+    description: [
+      "Research evidence and workload constraints set the design brief.",
+      "论文证据与工作负载约束先形成设计目标。"
+    ]
+  },
+  architecture: {
+    title: ["AI architecture search", "AI 辅助架构探索"],
+    description: [
+      "The search compares dataflows and keeps a promising array candidate.",
+      "探索不同数据流，并保留有潜力的计算阵列候选。"
+    ]
+  },
+  rtl: {
+    title: ["RTL generation", "RTL 生成"],
+    description: [
+      "The selected mapping becomes cycle-level RTL for the tile.",
+      "选定的数据映射转化为计算 tile 的逐周期 RTL。"
+    ]
+  },
+  verification: {
+    title: ["Verification", "功能验证"],
+    description: [
+      "Simulation exposes a mismatch, RTL repair addresses it, and the next run matches.",
+      "仿真先显示不匹配，修正 RTL 后重新运行并确认一致。"
+    ]
+  },
+  physical: {
+    title: ["Physical layout / PPA", "布局布线 / PPA"],
+    description: [
+      "Synthesis, routing and reports turn the candidate into a timing, power and area review.",
+      "综合、布线与报告把候选方案带入时序、功耗和面积复核。"
+    ]
+  }
+};
+
 const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join("");
 const label = (name, x = 0, y = 22) => `<text class="design-label" x="${x}" y="${y}" data-label="${name}"></text>`;
 
@@ -279,6 +317,53 @@ function arrow(d, at, x, y, angle = 0, color = "teal") {
     <path fill="currentColor" transform="translate(${x} ${y}) rotate(${angle})" d="M-8 -4L0 0L-8 4Z"/></g>`;
 }
 
+function stageGroup(name, contents, hitboxes) {
+  const copy = stageCopy[name];
+  const hits = hitboxes.map(([x, y, width, height]) =>
+    `<rect class="design-stage-hit" x="${x}" y="${y}" width="${width}" height="${height}" aria-hidden="true"/>`
+  ).join("");
+  return `<g class="design-stage design-stage-${name}" data-stage="${name}" role="button" tabindex="0" focusable="true" aria-pressed="false" aria-label="${copy.title[0]}">
+    ${contents}${hits}
+  </g>`;
+}
+
+function stageHitboxes(mode) {
+  if (mode === "mobile") {
+    return {
+      inputs: [[0, 0, 304, 120]],
+      architecture: [[0, 108, 304, 280]],
+      rtl: [[10, 390, 284, 205]],
+      verification: [[0, 600, 304, 205], [0, 810, 304, 205]],
+      physical: [[10, 1018, 284, 430], [0, 1435, 304, 297]]
+    };
+  }
+  if (mode === "compact") {
+    return {
+      inputs: [[0, 0, 304, 120]],
+      architecture: [[0, 108, 304, 280]],
+      rtl: [[10, 390, 284, 205]],
+      verification: [[305, 80, 280, 230], [305, 330, 280, 205]],
+      physical: [[596, 80, 280, 410], [0, 640, 876, 97]]
+    };
+  }
+  if (mode === "tablet") {
+    return {
+      inputs: [[0, 0, 160, 410]],
+      architecture: [[165, 0, 400, 212], [160, 212, 110, 176]],
+      rtl: [[270, 215, 300, 210]],
+      verification: [[0, 430, 290, 210], [0, 640, 290, 230]],
+      physical: [[295, 430, 280, 410], [0, 875, 575, 165]]
+    };
+  }
+  return {
+    inputs: [[0, 0, 160, 410]],
+    architecture: [[165, 0, 400, 212], [160, 212, 110, 176]],
+    rtl: [[270, 215, 300, 210]],
+    verification: [[570, 0, 290, 210], [570, 210, 290, 210]],
+    physical: [[865, 0, 287, 420], [0, 460, 1152, 100]]
+  };
+}
+
 function artwork(mode) {
   const mobile = mode === "mobile";
   const tablet = mode === "tablet";
@@ -316,15 +401,19 @@ function artwork(mode) {
       ${arrow("M853 153H885", 10.6, 885, 153, 0, "orange")}
       ${arrow("M1012 390V447Q1012 461 998 461H275Q261 461 261 447V163", 13, 261, 163, -90, "orange")}`;
   }
-  return `${part("papers", 12, verticalInput ? 6 : 20, papers(verticalInput))}${tradeoffs(verticalInput)}${network(verticalInput)}
-    ${verticalInput ? arrow("M151 178V195", 1.3, 151, 195, 90) + arrow("M151 374V400", 2.15, 151, 400, 90) : arrow("M274 119H283", 1.3, 283, 119) + arrow("M408 194V222", 2.15, 408, 222, 90)}
-    ${part("choices", ...pos[0], choices())}${part("rtl", ...pos[1], rtl())}
-    ${part("gates", ...pos[2], gates())}${part("scope", ...pos[3], simulation())}
-    ${part("layout", ...pos[4], layout())}${connections}
+  const hits = stageHitboxes(mode);
+  return `${stageGroup("inputs", part("papers", 12, verticalInput ? 6 : 20, papers(verticalInput)), hits.inputs)}
+    ${stageGroup("architecture", `${tradeoffs(verticalInput)}${network(verticalInput)}
+      ${verticalInput ? arrow("M151 178V195", 1.3, 151, 195, 90) + arrow("M151 374V400", 2.15, 151, 400, 90) : arrow("M274 119H283", 1.3, 283, 119) + arrow("M408 194V222", 2.15, 408, 222, 90)}
+      ${part("choices", ...pos[0], choices())}`, hits.architecture)}
+    ${stageGroup("rtl", part("rtl", ...pos[1], rtl()), hits.rtl)}
+    ${stageGroup("verification", `${part("gates", ...pos[2], gates())}${part("scope", ...pos[3], simulation())}`, hits.verification)}
+    ${stageGroup("physical", `${part("layout", ...pos[4], layout())}${toolchain(mode)}`, hits.physical)}
+    ${connections}
     <g class="design-feedback" text-anchor="middle">
       <text x="${repair[0]}" y="${repair[1]+6}" fill="var(--design-blue)" data-label="repair"></text>
       <text x="${review[0]}" y="${review[1]+6}" data-label="review"></text>
-    </g>${toolchain(mode)}`;
+    </g>`;
 }
 
 function timeline(svg) {
@@ -387,14 +476,63 @@ export function mount(host, lang) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.classList.add("design-scene");
   svg.setAttribute("role", "img");
-  host.append(svg);
+  const explainer = document.createElement("p");
+  explainer.className = "design-explainer";
+  explainer.setAttribute("role", "status");
+  explainer.setAttribute("aria-live", "polite");
+  explainer.setAttribute("aria-atomic", "true");
+  explainer.hidden = true;
+  host.append(explainer, svg);
   let mode;
   let motions = [];
   let running = false;
+  let selectedStage = null;
+
+  function syncMotion() {
+    const active = running && !selectedStage;
+    for (const motion of motions) active ? motion.play() : motion.pause();
+  }
 
   function setActive(active) {
     running = active;
-    for (const motion of motions) active ? motion.play() : motion.pause();
+    syncMotion();
+  }
+
+  function updateStageFocus() {
+    const index = lang === "zh" ? 1 : 0;
+    for (const stage of svg.querySelectorAll(".design-stage")) {
+      const selected = stage.dataset.stage === selectedStage;
+      stage.classList.toggle("is-selected", selected);
+      stage.setAttribute("aria-pressed", String(selected));
+      const copy = stageCopy[stage.dataset.stage];
+      stage.setAttribute("aria-label", `${copy.title[index]}. ${copy.description[index]}`);
+    }
+    if (selectedStage) {
+      const copy = stageCopy[selectedStage];
+      explainer.textContent = `${copy.title[index]} — ${copy.description[index]}`;
+      explainer.hidden = false;
+      svg.dataset.stageFocus = selectedStage;
+    } else {
+      explainer.textContent = "";
+      explainer.hidden = true;
+      svg.removeAttribute("data-stage-focus");
+    }
+    for (const node of svg.querySelectorAll(".design-scope .design-fault, .design-scope .design-fix")) {
+      if (selectedStage === "verification") {
+        node.style.setProperty("opacity", "1", "important");
+        if (node.classList.contains("design-fix")) node.style.setProperty("transform", "translateY(23px)", "important");
+      } else {
+        node.style.removeProperty("opacity");
+        node.style.removeProperty("transform");
+      }
+    }
+    syncMotion();
+  }
+
+  function selectStage(name) {
+    if (!stageCopy[name]) return;
+    selectedStage = selectedStage === name ? null : name;
+    updateStageFocus();
   }
 
   function setLanguage(language) {
@@ -402,7 +540,33 @@ export function mount(host, lang) {
     const index = lang === "zh" ? 1 : 0;
     svg.setAttribute("aria-label", labels.description[index]);
     for (const node of svg.querySelectorAll("[data-label]")) node.textContent = labels[node.dataset.label][index];
+    updateStageFocus();
   }
+
+  svg.addEventListener("click", event => {
+    const stage = event.target?.closest?.(".design-stage");
+    if (stage && svg.contains(stage)) {
+      selectStage(stage.dataset.stage);
+      return;
+    }
+    if (selectedStage) {
+      selectedStage = null;
+      updateStageFocus();
+    }
+  });
+
+  svg.addEventListener("keydown", event => {
+    const stage = event.target?.closest?.(".design-stage");
+    if (!stage || !svg.contains(stage)) return;
+    if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+      event.preventDefault();
+      selectStage(stage.dataset.stage);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      selectedStage = null;
+      updateStageFocus();
+    }
+  });
 
   function arrange() {
     const width = host.clientWidth;
@@ -418,7 +582,7 @@ export function mount(host, lang) {
     setLanguage(lang);
     motions = timeline(svg);
     for (const motion of motions) motion.currentTime = time;
-    setActive(running);
+    updateStageFocus();
   }
 
   arrange();

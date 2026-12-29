@@ -42,7 +42,7 @@
   }
   </script>
   <script>
-    if (location.hash === "#interactive-lab") {
+    if (/^#interactive-lab(?:\/(?:stack|cim|design|solver|map))?$/.test(location.hash)) {
       const link = document.createElement("link");
       link.rel = "modulepreload";
       link.href = "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
@@ -53,11 +53,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226-4">
-  <link rel="stylesheet" href="interactive-lab.css?v=20261226-2">
-  <link rel="stylesheet" href="lab-cim.css?v=20261226-5">
-  <link rel="stylesheet" href="lab-design.css?v=20261226-10">
-  <link rel="stylesheet" href="lab-solver.css?v=20261226-4">
+  <link rel="stylesheet" href="styles.css?v=20261229-2">
+  <link rel="stylesheet" href="interactive-lab.css?v=20261229-2">
+  <link rel="stylesheet" href="lab-cim.css?v=20261229-2">
+  <link rel="stylesheet" href="lab-design.css?v=20261229-2">
+  <link rel="stylesheet" href="lab-solver.css?v=20261229-2">
   <link rel="stylesheet" href="lab-map.css?v=20261226-4">
 </head>
 <body>
@@ -203,6 +203,7 @@
           <div>
             <div class="section-kicker">07 · Interactive Lab</div>
             <h2 id="lab-title" data-i18n="lab.title">Research in motion</h2>
+            <p class="lab-hint" data-i18n="lab.hint">Click a module to see details</p>
           </div>
           <button type="button" class="lab-playback" aria-label="Pause animation" title="Pause animation" disabled>
             <!-- Lucide play and pause, ISC license -->
@@ -227,7 +228,7 @@
       </div>
     </section>
   </main>
-  <script src="script.js?v=20261226-7"></script>
-  <script type="module" src="interactive-lab.js?v=20261226-10"></script>
+  <script src="script.js?v=20261229-2"></script>
+  <script type="module" src="interactive-lab.js?v=20261229-2"></script>
 </body>
 </html>

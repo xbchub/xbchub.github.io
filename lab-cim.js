@@ -21,14 +21,16 @@ const copy = {
     serial: "Digital bit-serial", parallel: "Digital bit-parallel", cycle: "Cycle", single: "4 bits · 1 cycle", retention: "Charge decay", refresh: "Refresh",
     operation: { serial: "Digital read / logic → popcount → shift & add", parallel: "4-bit read / logic → adder tree", current: "Input voltage × conductance → current sum → ADC", charge: "Precharge / discharge → charge sharing → bitline voltage → ADC" },
     behavior: { SRAM: "Feedback holds each bit while powered.", eDRAM: "Leakage reduces the sensing margin until the row is refreshed.", RRAM: "Binary RRAM shown: a filament encodes 1 (low resistance) and a gap 0 (high resistance); both retain state without power. Current and charge accumulation still need input drivers, sense circuits, and ADCs." },
-    input: "Input", count: "Popcount", sum: "Sum", output: "Output", accumulate: "Shift & add"
+    input: "Input", count: "Popcount", sum: "Sum", output: "Output", accumulate: "Shift & add",
+    column: col => `Column C${col}: focus compute path`, focus: col => `C${col}: Read → accumulate → output`
   },
   zh: {
     compute: "计算方式", storage: "存储介质", current: "电流域", charge: "电荷域",
     serial: "数字位串行", parallel: "数字位并行", cycle: "周期", single: "4 位 · 1 个周期", retention: "电荷衰减", refresh: "刷新",
     operation: { serial: "数字读出 / 逻辑 → 计数 → 移位累加", parallel: "四位读出 / 逻辑 → 加法树归约", current: "输入电压 × 电导 → 电流求和 → ADC", charge: "预充 / 放电 → 电荷共享 → 位线电压 → ADC" },
     behavior: { SRAM: "供电期间，反馈电路保持各单元的存储状态。", eDRAM: "单元漏电使读出裕量逐渐减小，逐行刷新后恢复。", RRAM: "这里示意二值 RRAM：导电细丝连通时为低阻（1），断开时为高阻（0）；两种阻态都能断电保持。电流域和电荷域仍需要输入驱动、读出电路和 ADC。" },
-    input: "输入", count: "列计数", sum: "列求和", output: "输出", accumulate: "移位累加"
+    input: "输入", count: "列计数", sum: "列求和", output: "输出", accumulate: "移位累加",
+    column: col => `列 C${col}：查看计算路径`, focus: col => `C${col}：读出 → 累加 → 输出`
   }
 };
 
@@ -39,12 +41,14 @@ const path = (d, stroke = wire, width = 1.25, fill = "none") =>
 const box = (cx, cy, w, h, fill, stroke = "none", r = 3) =>
   `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
 const node = (x, y, color, r = 2.3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
-const text = (x, y, label, color = gray, size = 15, cls = "") =>
-  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" class="${cls}">${label}</text>`;
+const text = (x, y, label, color = gray, size = 15, cls = "", attrs = "") =>
+  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" class="${cls}"${attrs ? ` ${attrs}` : ""}>${label}</text>`;
 const pulse = (d, color, w = 3) =>
   `<path d="${d}" class="cim-pulse" stroke="${color}" stroke-width="${w}" fill="none"/>`;
+const focusPath = (d, cls = "") =>
+  `<path d="${d}" class="cim-focus-line${cls ? ` ${cls}` : ""}" stroke="${teal}" stroke-width="3.4" fill="none"/>`;
 
-function diagram(width, height, mode, medium, cycle, labels) {
+function diagram(width, height, mode, medium, cycle, labels, selectedColumn = null) {
   const compact = width < 620;
   const left = Math.min(192, Math.max(74, width * .19));
   const right = width - 3;
@@ -81,6 +85,8 @@ function diagram(width, height, mode, medium, cycle, labels) {
   });
 
   results.forEach((total, j) => {
+    const focused = selectedColumn === j;
+    drawing += `<g class="cim-column${focused ? " is-focused" : ""}" data-cim-col="${j}">`;
     const center = col(j), w = center - pitch * .265, gate = center + pitch * .025;
     const rail = center + pitch * .35, branch = center + pitch * .19;
     let sum = 0;
@@ -164,6 +170,7 @@ function diagram(width, height, mode, medium, cycle, labels) {
     const reading = serial ? `${counts[cycle][j]} × ${2 ** cycle}` : mode === "charge" ? `${total}/${fullScale}` : `Σ ${total}`;
     drawing += box(center, busY + 18, Math.min(126, pitch - 7), 25, "#fff", "#c6d6d8");
     drawing += text(center, busY + 18, reading, mode === "charge" ? blue : orange, pitch < 55 ? 12 : font, "cim-reading");
+    drawing += `</g>`;
   });
   drawing += `</g>`;
   inputs.forEach((x, i) => {
@@ -186,7 +193,8 @@ function diagram(width, height, mode, medium, cycle, labels) {
   if (serial) drawing += label(bottom + 24, compact ? "ACC" : labels.accumulate);
   results.forEach((total, j) => {
     const x = col(j), y = bottom + 24;
-    drawing += text(x, 15, `C${j}`, teal, font, "cim-col");
+    const focused = selectedColumn === j;
+    drawing += text(x, 15, `C${j}`, teal, font, `cim-col${focused ? " is-focused" : ""}`, `data-cim-col="${j}"`);
     const d = `M${x} ${bottom - 5}V${height - 34}`;
     drawing += path(d, "#a2bcbc", 1.8) + pulse(d, teal);
     if (!digital) {
@@ -201,8 +209,25 @@ function diagram(width, height, mode, medium, cycle, labels) {
     }
     drawing += path(`M${x-4} ${height-38}l4 5 4 -5`, teal, 1.8);
     const output = serial ? (cycle === bits.length - 1 ? partials[cycle + 1][j] : "…") : total;
-    drawing += text(x, height - 16, output, "var(--ink)", compact ? 21 : 25, "cim-result");
+    drawing += text(x, height - 16, output, "var(--ink)", compact ? 21 : 25, `cim-result${focused ? " is-focused" : ""}`, `data-cim-col="${j}"`);
   });
+  if (selectedColumn !== null && selectedColumn >= 0 && selectedColumn < results.length) {
+    const center = col(selectedColumn);
+    const gate = center + pitch * .025;
+    const rail = center + pitch * .35;
+    drawing += `<g class="cim-focus-route" data-cim-col="${selectedColumn}" aria-hidden="true">`;
+    inputs.forEach((x, i) => {
+      const y = row(i);
+      const tap = y - step * .385;
+      drawing += focusPath(`M${inputX} ${y}H${left - 8}V${tap}H${gate}V${y}`, "cim-focus-read");
+      drawing += node(gate, y, teal, 3.4);
+      drawing += focusPath(`M${gate} ${y}H${rail}V${busY}`, "cim-focus-accumulate");
+    });
+    drawing += focusPath(`M${rail} ${busY}H${center}V${height - 34}`, "cim-focus-output");
+    drawing += node(center, busY, teal, 4);
+    drawing += node(center, height - 34, teal, 4);
+    drawing += `</g>`;
+  }
   return drawing;
 }
 
@@ -221,14 +246,23 @@ export function mount(host, lang) {
         <span class="cim-behavior" data-cim-behavior></span>
       </div>
     </div>
-    <svg class="cim-svg" role="img"></svg>
-    <div class="cim-foot"><span data-cim-caption></span></div>`;
+    <div class="cim-visual">
+      <svg class="cim-svg" role="img"></svg>
+      <div class="cim-column-controls" role="group">
+        ${results.map((_, index) => `<button type="button" class="cim-column-control" data-cim-col="${index}" aria-pressed="false">C${index}</button>`).join("")}
+      </div>
+    </div>
+    <div class="cim-foot"><span data-cim-caption></span><span class="cim-focus-note" data-cim-focus hidden aria-live="polite"></span></div>`;
   host.append(root);
   const svg = root.querySelector("svg");
+  const columnControls = root.querySelector(".cim-column-controls");
+  const columnButtons = root.querySelectorAll(".cim-column-control");
   const status = root.querySelector(".cim-status");
   const refresh = root.querySelector(".cim-refresh");
-  const buttons = root.querySelectorAll("button");
+  const focusNote = root.querySelector("[data-cim-focus]");
+  const buttons = root.querySelectorAll(".cim-mode-list button, .cim-medium-list button");
   let mode = "serial", medium = "SRAM";
+  let selectedColumn = null;
   let active = false, frame = 0, elapsed = 0, last = 0, cycle = 0;
   let storage = [], lastRefresh = 0;
 
@@ -236,7 +270,8 @@ export function mount(host, lang) {
     const width = svg.clientWidth, height = svg.clientHeight;
     if (!width || !height) return;
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    svg.innerHTML = diagram(width, height, mode, medium, cycle, copy[lang]);
+    columnControls.style.setProperty("--cim-column-left", `${Math.min(192, Math.max(74, width * .19))}px`);
+    svg.innerHTML = diagram(width, height, mode, medium, cycle, copy[lang], selectedColumn);
     storage = svg.querySelectorAll(".cim-cell");
     if (medium === "eDRAM") refreshCells();
   }
@@ -271,6 +306,7 @@ export function mount(host, lang) {
   function render() {
     const t = copy[lang];
     root.dataset.mode = mode;
+    root.dataset.cimSelected = selectedColumn === null ? "" : String(selectedColumn);
     root.querySelector("#cim-compute").textContent = t.compute;
     root.querySelector("#cim-storage").textContent = t.storage;
     refresh.hidden = medium !== "eDRAM";
@@ -279,9 +315,17 @@ export function mount(host, lang) {
       if (cimMode) button.textContent = t[cimMode];
       button.setAttribute("aria-pressed", String(cimMode === mode || cimMedium === medium));
     }
+    columnControls.setAttribute("aria-label", lang === "zh" ? "列" : "Columns");
+    for (const button of columnButtons) {
+      const index = Number(button.dataset.cimCol);
+      button.setAttribute("aria-label", t.column(index));
+      button.setAttribute("aria-pressed", String(selectedColumn === index));
+    }
     root.querySelector("[data-cim-caption]").textContent = t.operation[mode];
+    focusNote.hidden = selectedColumn === null;
+    focusNote.textContent = selectedColumn === null ? "" : t.focus(selectedColumn);
     root.querySelector("[data-cim-behavior]").textContent = t.behavior[medium];
-    svg.setAttribute("aria-label", `${t[mode]}: ${t.operation[mode]}. ${medium}: ${t.behavior[medium]}`);
+    svg.setAttribute("aria-label", `${t[mode]}: ${t.operation[mode]}. ${medium}: ${t.behavior[medium]}${selectedColumn === null ? "" : ` ${t.focus(selectedColumn)}`}`);
     updateStatus();
     draw();
   }
@@ -308,7 +352,26 @@ export function mount(host, lang) {
     if (on && (mode === "serial" || medium === "eDRAM")) frame = requestAnimationFrame(tick);
   }
 
+  function focusColumn(index) {
+    const value = Number(index);
+    if (!Number.isInteger(value) || value < 0 || value >= results.length) return;
+    selectedColumn = selectedColumn === value ? null : value;
+    render();
+  }
+
   root.addEventListener("click", event => {
+    const column = event.target.closest?.("[data-cim-col]");
+    if (column && root.contains(column)) {
+      focusColumn(column.dataset.cimCol);
+      return;
+    }
+    if (svg.contains(event.target)) {
+      if (selectedColumn !== null) {
+        selectedColumn = null;
+        render();
+      }
+      return;
+    }
     const button = event.target.closest("button");
     if (!button || button.getAttribute("aria-pressed") === "true") return;
     if (button.dataset.cimMode) {
@@ -317,6 +380,14 @@ export function mount(host, lang) {
     } else medium = button.dataset.cimMedium;
     render();
     setActive(active);
+  });
+
+  root.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const column = event.target.closest?.("[data-cim-col]");
+    if (!column || !root.contains(column)) return;
+    event.preventDefault();
+    focusColumn(column.dataset.cimCol);
   });
   new ResizeObserver(draw).observe(svg);
   render();
